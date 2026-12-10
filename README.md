@@ -46,13 +46,13 @@ docker compose up -d --build
 
 1. Точки доступа после запуска:
 
-Web-интерфейс: http://localhost:8080/
+- Web-интерфейс: http://localhost:8080/
 
-Swagger UI (документация API): http://localhost:8000/docs
+- Swagger UI (документация API): http://localhost:8000/docs
 
-PostgreSQL: порт 5432 (база qa_arena)
+- PostgreSQL: порт 5432 (база qa_arena)
 
-Redis: порт 6379
+- Redis: порт 6379
 
 ## 🧪 Что протестировано в версии v1.3.0
 Аутентификация и управление сессиями: регистрация (POST /auth/register), вход с выдачей JWT-токена (POST /auth/login), каскадное удаление аккаунта (DELETE /auth/users/{user_id}) с очисткой связанных данных в PostgreSQL и ключей в Redis.
