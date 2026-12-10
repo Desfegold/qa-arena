@@ -21,25 +21,30 @@
  [ PostgreSQL ]     [ Redis ]
  (Хранение БД)   (Сессии и кэш)
 ```
-# Стек технологий
-Backend: Python 3, FastAPI, Pydantic, SQLAlchemy / Psycopg2, JWT (PyJWT / python-jose).
+### Стек технологий
+* **Backend:** Python 3, FastAPI, Pydantic, SQLAlchemy / Psycopg2, JWT (`PyJWT` / `python-jose`).
+* **Frontend:** Vanilla JS, HTML5, CSS3, Nginx (`nginx:alpine`).
+* **Database & Cache:** PostgreSQL (таблицы `users`, `heroes`, `equipment`), Redis (хранение активных сессий с TTL).
+* **Инфраструктура и инструменты:** Linux, Docker, Docker Compose, DBeaver, Redis Insight, Chrome DevTools, Postman.
 
-Frontend: Vanilla JS, HTML5, CSS3, Nginx (nginx:alpine).
-
-Database & Cache: PostgreSQL (таблицы users, heroes, equipment), Redis (хранение активных сессий с TTL).
-
-Инфраструктура и инструменты: Linux, Docker, Docker Compose, DBeaver, Redis Insight, Chrome DevTools, Postman.
+---
 
 ## 🚀 Быстрый запуск
-Клонировать репозиторий:
-Bash
+
+1. Клонировать репозиторий:
+
+```bash
 git clone https://github.com/Desfegold/qa-arena.git
 cd qa-arena
-Поднять контейнеры в фоновом режиме:
+```
 
-Bash
+1. Поднять контейнеры в фоновом режиме:
+
+```Bash
 docker compose up -d --build
-Точки доступа после запуска:
+```
+
+1. Точки доступа после запуска:
 
 Web-интерфейс: http://localhost:8080/
 
