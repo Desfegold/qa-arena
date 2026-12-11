@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QA Arena — UI v1.3.0 | RPG API Workbench</title>
+  <title>QA Arena — UI v1.4.1 | RPG API Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Press+Start+2P&family=Tektur:wght@600;700&display=swap" rel="stylesheet">
   <style>
     /* ==========================================================================
-       QA ARENA — DESIGN TOKENS (UI v1.3.0)
+       QA ARENA — DESIGN TOKENS (UI v1.4.1)
        ========================================================================== */
     :root {
       --font-brand: 'Press Start 2P', 'JetBrains Mono', monospace;
@@ -1443,8 +1443,8 @@
         <div>
           <div class="brand-title-row">
             <span class="brand-title">QA ARENA</span>
-            <span class="version-badge" title="Версия веб-клиента (index.html)">UI v1.3.0</span>
-            <span class="version-badge api-ver" id="apiVersionBadge" title="Версия бэкенда из /openapi.json">API v1.3.0</span>
+            <span class="version-badge" title="Версия веб-клиента (index.html)">UI v1.4.1</span>
+            <span class="version-badge api-ver" id="apiVersionBadge" title="Версия бэкенда из /openapi.json">API v1.4.1</span>
           </div>
           <div class="brand-sub">
             <span>API SANDBOX // RPG BENCH</span>
@@ -1535,41 +1535,33 @@
           </div>
         </section>
 
-        <!-- 5. EQUIP ITEM BLOCK -->
-        <section class="module-box" id="equipModuleBox">
+        <!-- 5. SHOP & ARENA FARM MODULE -->
+        <section class="module-box" id="shopModuleBox">
           <div class="module-header">
-            <h2 class="module-title">03. Верстак экипировки</h2>
-            <span class="module-tag">POST /heroes/{id}/equip</span>
+            <h2 class="module-title">03. Лавка и Арена</h2>
+            <span class="module-tag">v1.4.1</span>
           </div>
           <div class="module-body">
-            <form id="equipForm" autocomplete="off">
+            <form id="shopForm" autocomplete="off">
               <div class="form-row-2">
                 <div class="form-group" style="margin-bottom: 0;">
-                  <label for="equipHeroId">Hero ID</label>
-                  <input type="number" id="equipHeroId" placeholder="1" />
+                  <label for="shopHeroId">Hero ID</label>
+                  <input type="number" id="shopHeroId" placeholder="1" />
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                  <label for="equipSlot">Slot</label>
-                  <select id="equipSlot">
-                    <option value="head">head (Голова)</option>
-                    <option value="chest">chest (Торс)</option>
-                    <option value="weapon">weapon (Оружие)</option>
-                    <option value="legs">legs (Ноги)</option>
+                  <label for="shopItemSelect">Товар лавки</label>
+                  <select id="shopItemSelect">
+                    <option value="1">Загрузка каталога...</option>
                   </select>
                 </div>
               </div>
-              <div class="form-row-2" style="margin-bottom: 0;">
-                <div class="form-group" style="margin-bottom: 0;">
-                  <label for="equipItemName">Item Name</label>
-                  <input type="text" id="equipItemName" placeholder="Iron Helm" />
-                </div>
-                <div class="form-group" style="margin-bottom: 0;">
-                  <label for="equipArmorBonus">Armor Bonus</label>
-                  <input type="number" id="equipArmorBonus" placeholder="10" />
-                </div>
+              <div class="form-group" style="margin-top: 10px; margin-bottom: 0;">
+                <label for="shopCustomItemId">Или ручной Item ID (для QA-тестов)</label>
+                <input type="number" id="shopCustomItemId" placeholder="Пусто = выбор из списка" />
               </div>
-              <div class="btn-row">
-                <button type="submit" class="btn btn-amber btn-full">Надеть предмет</button>
+              <div class="btn-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button type="submit" class="btn btn-amber">💰 Купить</button>
+                <button type="button" class="btn btn-primary" id="farmCreditsBtn">⚔ Бой (+50 💰)</button>
               </div>
             </form>
           </div>
@@ -1583,8 +1575,10 @@
             <span>Стеллаж героев</span>
             <span class="module-tag" id="heroesCountBadge">0</span>
           </h2>
-          <div class="arena-toolbar">
-            <button type="button" class="btn btn-sm btn-primary" id="refreshHeroesBtn">↻ Обновить список</button>
+          <div class="arena-toolbar" style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm btn-amber" id="tabMyHeroesBtn">Мои герои</button>
+            <button type="button" class="btn btn-sm" id="tabAllHeroesBtn">Все герои (Арена)</button>
+            <button type="button" class="btn btn-sm btn-primary" id="refreshHeroesBtn">↻ Обновить</button>
           </div>
         </div>
         <div class="module-body">
@@ -1626,7 +1620,7 @@
             <div class="log-head">
               <div class="log-req-line">
                 <span class="method-badge method-LOCAL">INIT</span>
-                <span>QA Arena Workbench UI v1.3.0 Ready</span>
+                <span>QA Arena Workbench UI v1.4.1 Ready</span>
               </div>
               <span class="status-badge s-2xx">READY</span>
             </div>
@@ -1639,7 +1633,7 @@
     <!-- VERSIONING FOOTER -->
     <footer class="module-box version-footer">
       <div>
-        <strong>QA Arena Sandbox</strong> • Client Build: <code>index.html v1.3.0</code> • Backend: <code id="footerBackendVer">auth-hero v1.3.0</code>
+        <strong>QA Arena Sandbox</strong> • Client Build: <code>index.html v1.4.1</code> • Backend: <code id="footerBackendVer">auth-hero v1.4.1</code>
       </div>
       <div>
         Endpoints: <code>/auth/register</code> • <code>/auth/login</code> • <code>/auth/users/{id}</code> • <code>/heroes</code>
@@ -1651,7 +1645,7 @@
     /* ========================================================================
        CONFIGURATION & VERSION CONSTANTS
        ======================================================================== */
-    const FRONTEND_VERSION = '1.3.0';
+    const FRONTEND_VERSION = '1.4.1';
     const API_URL = 'http://100.111.154.94:8000';
     const STORAGE_TOKEN_KEY = 'qa_token';
     const STORAGE_USER_KEY = 'qa_user';
@@ -2234,7 +2228,7 @@
 
     function focusEquipWorkbench(heroId, slotKey) {
       const equipBox = document.getElementById('equipModuleBox');
-      const heroIdInput = document.getElementById('equipHeroId');
+      const heroIdInput = document.getElementById('shopHeroId');
       const slotSelect = document.getElementById('equipSlot');
       const itemNameInput = document.getElementById('equipItemName');
 
@@ -2252,9 +2246,9 @@
       itemNameInput.focus();
     }
 
-    document.getElementById('equipForm').addEventListener('submit', async (e) => {
+    const __equipFormEl = document.getElementById('equipForm'); if (__equipFormEl) __equipFormEl.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const heroIdRaw = document.getElementById('equipHeroId').value;
+      const heroIdRaw = (document.getElementById('shopHeroId') || {}).value || '';
       const slot = document.getElementById('equipSlot').value;
       const item_name = document.getElementById('equipItemName').value;
       const armorRaw = document.getElementById('equipArmorBonus').value;
@@ -2327,10 +2321,26 @@
 
     function renderHeroCards(heroes) {
       const container = document.getElementById('heroesContainer');
-      document.getElementById('heroesCountBadge').textContent = String(heroes.length);
+      const currentUserId = Number(localStorage.getItem('qa_arena_user_id') || 0);
+      const viewMode = window.__heroViewMode || 'mine';
+      const filteredHeroes = viewMode === 'mine' && currentUserId
+        ? heroes.filter(h => Number(h.owner_id) === currentUserId)
+        : heroes;
+
+      document.getElementById('heroesCountBadge').textContent = `${filteredHeroes.length} / ${heroes.length}`;
       container.innerHTML = '';
 
-      heroes.forEach((hero) => {
+      if (filteredHeroes.length === 0) {
+        container.innerHTML = `
+          <div class="empty-arena">
+            <div class="empty-arena-title">${viewMode === 'mine' ? 'У вас пока нет героев' : 'На арене пока пусто'}</div>
+            <div>${viewMode === 'mine' ? 'Создайте первого персонажа слева или переключитесь на вкладку «Все герои (Арена)».' : 'Создайте героя или нажмите «Обновить».'}</div>
+          </div>
+        `;
+        return;
+      }
+
+      filteredHeroes.forEach((hero) => {
         const items = extractHeroItems(hero);
         const hpVal = Number(hero.hp ?? 100);
         const hpPercent = Math.max(0, Math.min(100, hpVal));
@@ -2408,6 +2418,7 @@
                   <span class="meta-chip class-chip">${escapeHtml(hero.hero_class)}</span>
                   <span class="meta-chip">owner_id: ${escapeHtml(hero.owner_id ?? '—')}</span>
                   <span class="meta-chip armor-sum-chip">ARM: +${totalArmor}</span>
+                  <span class="meta-chip" style="border-color: var(--accent-amber); color: var(--accent-amber); font-weight: 700;">💰 ${escapeHtml(hero.credits ?? 0)}</span>
                 </div>
               </div>
             </div>
@@ -2537,7 +2548,87 @@
       }
     });
 
-    document.getElementById('refreshHeroesBtn').addEventListener('click', loadHeroes);
+    window.__heroViewMode = 'mine';
+
+    function updateHeroTabsUI() {
+      const myBtn = document.getElementById('tabMyHeroesBtn');
+      const allBtn = document.getElementById('tabAllHeroesBtn');
+      if (!myBtn || !allBtn) return;
+      if (window.__heroViewMode === 'mine') {
+        myBtn.classList.add('btn-amber');
+        allBtn.classList.remove('btn-amber');
+      } else {
+        allBtn.classList.add('btn-amber');
+        myBtn.classList.remove('btn-amber');
+      }
+    }
+
+    document.getElementById('tabMyHeroesBtn').addEventListener('click', () => {
+      window.__heroViewMode = 'mine';
+      updateHeroTabsUI();
+      loadHeroes();
+    });
+
+    document.getElementById('tabAllHeroesBtn').addEventListener('click', () => {
+      window.__heroViewMode = 'all';
+      updateHeroTabsUI();
+      loadHeroes();
+    });
+
+    async function loadShopCatalog() {
+      const select = document.getElementById('shopItemSelect');
+      if (!select || !getToken()) return;
+      const previousValue = select.value;
+      const res = await apiRequest('GET', '/shop/items', { withAuth: true });
+      if (res.ok && Array.isArray(res.data)) {
+        select.innerHTML = res.data.map(item =>
+          `<option value="${item.id}">#${item.id} ${item.item_name} [${item.slot}, +${item.armor_bonus} ARM] — ${item.price} 💰</option>`
+        ).join('');
+        if (previousValue && res.data.some(i => String(i.id) === String(previousValue))) {
+          select.value = previousValue;
+        }
+      }
+    }
+
+    document.getElementById('shopItemSelect').addEventListener('change', () => {
+      document.getElementById('shopCustomItemId').value = '';
+    });
+
+    document.getElementById('shopForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const heroId = document.getElementById('shopHeroId').value;
+      const customItemId = document.getElementById('shopCustomItemId').value.trim();
+      const itemId = customItemId !== '' ? customItemId : document.getElementById('shopItemSelect').value;
+      const res = await apiRequest('POST', `/heroes/${encodeURIComponent(heroId)}/shop/buy/${encodeURIComponent(itemId)}`, {
+        withAuth: true
+      });
+      if (res.ok) {
+        await loadHeroes();
+      }
+    });
+
+    document.getElementById('farmCreditsBtn').addEventListener('click', async () => {
+      const heroId = document.getElementById('shopHeroId').value;
+      const res = await apiRequest('POST', `/heroes/${encodeURIComponent(heroId)}/farm`, {
+        withAuth: true
+      });
+      if (res.ok) {
+        await loadHeroes();
+      }
+    });
+
+    document.getElementById('heroesContainer').addEventListener('click', (e) => {
+      const target = e.target.closest('[data-hero-id]');
+      if (target && target.dataset.heroId) {
+        const shopHeroInput = document.getElementById('shopHeroId');
+        if (shopHeroInput) shopHeroInput.value = target.dataset.heroId;
+      }
+    });
+
+    document.getElementById('refreshHeroesBtn').addEventListener('click', () => {
+      loadHeroes();
+      loadShopCatalog();
+    });
 
     /* ========================================================================
        INITIALIZATION ON PAGE LOAD
@@ -2546,10 +2637,12 @@
       const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'night';
       applyTheme(savedTheme);
       updateSessionUI();
+      updateHeroTabsUI();
       checkApiHealth();
 
       if (getToken()) {
         loadHeroes();
+        loadShopCatalog();
       }
     })();
   </script>

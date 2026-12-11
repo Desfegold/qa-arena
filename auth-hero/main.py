@@ -1,4 +1,4 @@
-main_py_code = '''import os
+import os
 import json
 import hashlib
 from datetime import datetime, timedelta, timezone
@@ -50,7 +50,16 @@ class Equipment(Base):
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="QA Arena: Auth & Hero Service", version="1.3.0")
+SHOP_CATALOG = [
+    {"id": 1, "slot": "weapon", "item_name": "Ржавый кинжал", "price": 100, "armor_bonus": 0},
+    {"id": 2, "slot": "head", "item_name": "Кожаный капюшон", "price": 150, "armor_bonus": 3},
+    {"id": 3, "slot": "legs", "item_name": "Поножи новобранца", "price": 200, "armor_bonus": 4},
+    {"id": 4, "slot": "chest", "item_name": "Кольчуга стражи", "price": 350, "armor_bonus": 8},
+    {"id": 5, "slot": "weapon", "item_name": "Клинок рассвета", "price": 500, "armor_bonus": 2},
+    {"id": 6, "slot": "chest", "item_name": "Латный доспех титана", "price": 650, "armor_bonus": 15},
+]
+
+app = FastAPI(title="QA Arena: Auth, Hero & Shop Service", version="1.4.1")
 
 app.add_middleware(
     CORSMiddleware,
@@ -168,6 +177,7 @@ def delete_user(user_id: int, current_user: dict = Depends(get_current_user)):
     for h in user_heroes:
         db.query(Equipment).filter(Equipment.hero_id == h.id).delete()
         r.delete(f"hero_session:{h.id}")
+        r.delete(f"hero_purchases:{h.id}")
         db.delete(h)
     db.delete(user)
     db.commit()
@@ -185,7 +195,11 @@ def create_hero(data: HeroCreate, current_user: dict = Depends(get_current_user)
     db.add(hero)
     db.commit()
     db.refresh(hero)
-    r.setex(f"hero_session:{hero.id}", 300, json.dumps({"nickname": hero.nickname, "status": "online"}))
+    r.setex(
+        f"hero_session:{hero.id}",
+        300,
+        json.dumps({"nickname": hero.nickname, "status": "online"}, ensure_ascii=False),
+    )
     db.close()
     return {
         "id": hero.id,
@@ -261,6 +275,12 @@ def update_hero(hero_id: int, data: HeroUpdate, current_user: dict = Depends(get
 
 @app.post("/heroes/{hero_id}/equip")
 def equip_item(hero_id: int, item: EquipItem, current_user: dict = Depends(get_current_user)):
+    raise HTTPException(
+        status_code=403,
+        detail="Direct item creation is disabled in v1.4.1. Purchase items via /heroes/{hero_id}/shop/buy/{item_id}",
+    )
+
+def _legacy_equip_item(hero_id: int, item: EquipItem, current_user: dict = Depends(get_current_user)):
     db = SessionLocal()
     hero = db.query(Hero).filter(Hero.id == hero_id).first()
     if not hero:
@@ -330,11 +350,95 @@ def delete_hero(hero_id: int, current_user: dict = Depends(get_current_user)):
     db.delete(hero)
     db.commit()
     r.delete(f"hero_session:{hero_id}")
+    r.delete(f"hero_purchases:{hero_id}")
     db.close()
     return {"status": "deleted", "hero_id": hero_id}
-'''
 
-with open("main.py", "w", encoding="utf-8") as f:
-    f.write(main_py_code)
 
-print("main.py generated:", len(main_py_code))
+@app.get("/shop/items")
+def get_shop_items(current_user: dict = Depends(get_current_user)):
+    return SHOP_CATALOG
+
+
+@app.post("/heroes/{hero_id}/shop/buy/{item_id}")
+def buy_shop_item(hero_id: int, item_id: int, current_user: dict = Depends(get_current_user)):
+    db = SessionLocal()
+    hero = db.query(Hero).filter(Hero.id == hero_id).first()
+    if not hero:
+        db.close()
+        raise HTTPException(status_code=404, detail="Hero not found")
+    if hero.owner_id != current_user["user_id"]:
+        db.close()
+        raise HTTPException(status_code=403, detail="Not your hero")
+
+    catalog_item = next((i for i in SHOP_CATALOG if i["id"] == item_id), None)
+    if not catalog_item:
+        db.close()
+        raise HTTPException(status_code=404, detail="Shop item not found")
+
+    if hero.credits < catalog_item["price"]:
+        db.close()
+        raise HTTPException(status_code=400, detail="Not enough credits")
+
+    occupied_slot = (
+        db.query(Equipment)
+        .filter(Equipment.hero_id == hero_id, Equipment.slot == catalog_item["slot"])
+        .first()
+    )
+    if occupied_slot:
+        db.close()
+        raise HTTPException(
+            status_code=400, detail=f"Slot '{catalog_item['slot']}' is already occupied"
+        )
+
+    hero.credits -= catalog_item["price"]
+    eq = Equipment(
+        hero_id=hero_id,
+        slot=catalog_item["slot"],
+        item_name=catalog_item["item_name"],
+        armor_bonus=catalog_item["armor_bonus"],
+    )
+    db.add(eq)
+    db.commit()
+    db.refresh(hero)
+    db.refresh(eq)
+
+    purchase_log = json.dumps(
+        {
+            "item_id": catalog_item["id"],
+            "item_name": catalog_item["item_name"],
+            "price": catalog_item["price"],
+            "remaining_credits": hero.credits,
+        },
+        ensure_ascii=False,
+    )
+    r.lpush(f"hero_purchases:{hero_id}", purchase_log)
+    r.expire(f"hero_purchases:{hero_id}", 3600)
+
+    db.close()
+    return {
+        "status": "purchased",
+        "item_name": catalog_item["item_name"],
+        "remaining_credits": hero.credits,
+        "equipment_id": eq.id,
+    }
+
+
+@app.post("/heroes/{hero_id}/farm")
+def farm_credits(hero_id: int, current_user: dict = Depends(get_current_user)):
+    db = SessionLocal()
+    hero = db.query(Hero).filter(Hero.id == hero_id).first()
+    if not hero:
+        db.close()
+        raise HTTPException(status_code=404, detail="Hero not found")
+    if hero.owner_id != current_user["user_id"]:
+        db.close()
+        raise HTTPException(status_code=403, detail="Not your hero")
+    if hero.credits + 50 > 10000:
+        db.close()
+        raise HTTPException(status_code=400, detail="Credits cap reached (10000)")
+    hero.credits += 50
+    db.commit()
+    db.refresh(hero)
+    db.close()
+    return {"status": "rewarded", "added": 50, "credits": hero.credits}
