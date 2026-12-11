@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QA Arena — UI v1.4.1 | RPG API Workbench</title>
+  <title>QA Arena — UI v1.5.0 | RPG API Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Press+Start+2P&family=Tektur:wght@600;700&display=swap" rel="stylesheet">
   <style>
     /* ==========================================================================
-       QA ARENA — DESIGN TOKENS (UI v1.4.1)
+       QA ARENA — DESIGN TOKENS (UI v1.5.0)
        ========================================================================== */
     :root {
       --font-brand: 'Press Start 2P', 'JetBrains Mono', monospace;
@@ -1443,8 +1443,8 @@
         <div>
           <div class="brand-title-row">
             <span class="brand-title">QA ARENA</span>
-            <span class="version-badge" title="Версия веб-клиента (index.html)">UI v1.4.1</span>
-            <span class="version-badge api-ver" id="apiVersionBadge" title="Версия бэкенда из /openapi.json">API v1.4.1</span>
+            <span class="version-badge" title="Версия веб-клиента (index.html)">UI v1.5.0</span>
+            <span class="version-badge api-ver" id="apiVersionBadge" title="Версия бэкенда из /openapi.json">API v1.5.0</span>
           </div>
           <div class="brand-sub">
             <span>API SANDBOX // RPG BENCH</span>
@@ -1539,7 +1539,7 @@
         <section class="module-box" id="shopModuleBox">
           <div class="module-header">
             <h2 class="module-title">03. Лавка и Арена</h2>
-            <span class="module-tag">v1.4.1</span>
+            <span class="module-tag">v1.5.0</span>
           </div>
           <div class="module-body">
             <form id="shopForm" autocomplete="off">
@@ -1562,6 +1562,32 @@
               <div class="btn-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                 <button type="submit" class="btn btn-amber">💰 Купить</button>
                 <button type="button" class="btn btn-primary" id="farmCreditsBtn">⚔ Бой (+50 💰)</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 5.5 PVP ARENA MODULE -->
+        <section class="module-box" id="arenaModuleBox">
+          <div class="module-header">
+            <h2 class="module-title">04. PvP-Арена</h2>
+            <span class="module-tag">POST /arena/fight</span>
+          </div>
+          <div class="module-body">
+            <form id="arenaFightForm" autocomplete="off">
+              <div class="form-row-2">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="arenaAttackerId">Attacker ID (Ваш боец)</label>
+                  <input type="number" id="arenaAttackerId" placeholder="15" />
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="arenaDefenderId">Defender ID (Цель)</label>
+                  <input type="number" id="arenaDefenderId" placeholder="16" />
+                </div>
+              </div>
+              <div class="btn-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button type="submit" class="btn btn-danger">⚔ Ударить</button>
+                <button type="button" class="btn btn-primary" id="loadArenaLogsBtn">📜 Лог боёв</button>
               </div>
             </form>
           </div>
@@ -1620,7 +1646,7 @@
             <div class="log-head">
               <div class="log-req-line">
                 <span class="method-badge method-LOCAL">INIT</span>
-                <span>QA Arena Workbench UI v1.4.1 Ready</span>
+                <span>QA Arena Workbench UI v1.5.0 Ready</span>
               </div>
               <span class="status-badge s-2xx">READY</span>
             </div>
@@ -1633,7 +1659,7 @@
     <!-- VERSIONING FOOTER -->
     <footer class="module-box version-footer">
       <div>
-        <strong>QA Arena Sandbox</strong> • Client Build: <code>index.html v1.4.1</code> • Backend: <code id="footerBackendVer">auth-hero v1.4.1</code>
+        <strong>QA Arena Sandbox</strong> • Client Build: <code>index.html v1.5.0</code> • Backend: <code id="footerBackendVer">auth-hero v1.5.0</code>
       </div>
       <div>
         Endpoints: <code>/auth/register</code> • <code>/auth/login</code> • <code>/auth/users/{id}</code> • <code>/heroes</code>
@@ -1645,7 +1671,7 @@
     /* ========================================================================
        CONFIGURATION & VERSION CONSTANTS
        ======================================================================== */
-    const FRONTEND_VERSION = '1.4.1';
+    const FRONTEND_VERSION = '1.5.0';
     const API_URL = 'http://100.111.154.94:8000';
     const STORAGE_TOKEN_KEY = 'qa_token';
     const STORAGE_USER_KEY = 'qa_user';
@@ -2321,7 +2347,14 @@
 
     function renderHeroCards(heroes) {
       const container = document.getElementById('heroesContainer');
-      const currentUserId = Number(localStorage.getItem('qa_arena_user_id') || 0);
+      let currentUserId = 0;
+      try {
+        const rawTok = getToken();
+        if (rawTok && rawTok.includes('.')) {
+          const payload = JSON.parse(atob(rawTok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+          currentUserId = Number(payload.user_id || payload.id || 0);
+        }
+      } catch (_) {}
       const viewMode = window.__heroViewMode || 'mine';
       const filteredHeroes = viewMode === 'mine' && currentUserId
         ? heroes.filter(h => Number(h.owner_id) === currentUserId)
@@ -2338,6 +2371,12 @@
           </div>
         `;
         return;
+      }
+
+      const myFirstHero = heroes.find(h => Number(h.owner_id) === currentUserId);
+      const attackerInput = document.getElementById('arenaAttackerId');
+      if (attackerInput && !attackerInput.value && myFirstHero) {
+        attackerInput.value = myFirstHero.id;
       }
 
       filteredHeroes.forEach((hero) => {
@@ -2448,9 +2487,11 @@
             <button type="button" class="btn btn-sm" data-action="cancel-rename" data-hero-id="${hero.id}">✕</button>
           </div>
 
-          <div class="hero-card-actions">
-            <button type="button" class="btn btn-sm" data-action="open-rename" data-hero-id="${hero.id}">✎ Сменить ник</button>
-            <button type="button" class="btn btn-sm btn-danger" data-action="delete-hero" data-hero-id="${hero.id}">🗑 Удалить</button>
+          <div class="hero-card-actions" style="flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm btn-danger" data-action="attack-hero" data-hero-id="${hero.id}">⚔ Атаковать</button>
+            <button type="button" class="btn btn-sm btn-moss" data-action="heal-hero" data-hero-id="${hero.id}">❤️ Лечить (30 💰)</button>
+            <button type="button" class="btn btn-sm" data-action="open-rename" data-hero-id="${hero.id}">✎ Ник</button>
+            <button type="button" class="btn btn-sm" data-action="delete-hero" data-hero-id="${hero.id}">🗑</button>
           </div>
         `;
 
@@ -2511,6 +2552,39 @@
         const newNickname = document.getElementById(`renameInput-${heroId}`).value;
         const res = await apiRequest('PATCH', `/heroes/${encodeURIComponent(heroId)}`, {
           body: { nickname: newNickname },
+          withAuth: true
+        });
+        if (res.ok) {
+          await loadHeroes();
+        }
+        return;
+      }
+
+      const attackBtn = e.target.closest('[data-action="attack-hero"]');
+      if (attackBtn) {
+        const defenderId = Number(attackBtn.dataset.heroId);
+        const defenderInput = document.getElementById('arenaDefenderId');
+        const attackerInput = document.getElementById('arenaAttackerId');
+        if (defenderInput) defenderInput.value = defenderId;
+        const attackerId = Number(attackerInput ? attackerInput.value : 0);
+        if (!attackerId) {
+          if (attackerInput) attackerInput.focus();
+          return;
+        }
+        const res = await apiRequest('POST', '/arena/fight', {
+          body: { attacker_id: attackerId, defender_id: defenderId },
+          withAuth: true
+        });
+        if (res.ok) {
+          await loadHeroes();
+        }
+        return;
+      }
+
+      const healBtn = e.target.closest('[data-action="heal-hero"]');
+      if (healBtn) {
+        const heroId = healBtn.dataset.heroId;
+        const res = await apiRequest('POST', `/heroes/${encodeURIComponent(heroId)}/heal`, {
           withAuth: true
         });
         if (res.ok) {
@@ -2628,6 +2702,23 @@
     document.getElementById('refreshHeroesBtn').addEventListener('click', () => {
       loadHeroes();
       loadShopCatalog();
+    });
+
+    document.getElementById('arenaFightForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const attackerId = Number(document.getElementById('arenaAttackerId').value);
+      const defenderId = Number(document.getElementById('arenaDefenderId').value);
+      const res = await apiRequest('POST', '/arena/fight', {
+        body: { attacker_id: attackerId, defender_id: defenderId },
+        withAuth: true
+      });
+      if (res.ok) {
+        await loadHeroes();
+      }
+    });
+
+    document.getElementById('loadArenaLogsBtn').addEventListener('click', async () => {
+      await apiRequest('GET', '/arena/logs', { withAuth: true });
     });
 
     /* ========================================================================

@@ -59,7 +59,7 @@ SHOP_CATALOG = [
     {"id": 6, "slot": "chest", "item_name": "Латный доспех титана", "price": 650, "armor_bonus": 15},
 ]
 
-app = FastAPI(title="QA Arena: Auth, Hero & Shop Service", version="1.4.1")
+app = FastAPI(title="QA Arena: Auth, Hero & Shop Service", version="1.5.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -442,3 +442,111 @@ def farm_credits(hero_id: int, current_user: dict = Depends(get_current_user)):
     db.refresh(hero)
     db.close()
     return {"status": "rewarded", "added": 50, "credits": hero.credits}
+
+
+CLASS_BASE_DAMAGE = {
+    "warrior": 25,
+    "rogue": 30,
+    "mage": 35,
+}
+
+
+class FightRequest(BaseModel):
+    attacker_id: int
+    defender_id: int
+
+
+@app.post("/arena/fight")
+def arena_fight(data: FightRequest, current_user: dict = Depends(get_current_user)):
+    if data.attacker_id == data.defender_id:
+        raise HTTPException(status_code=400, detail="Hero cannot attack itself")
+
+    db = SessionLocal()
+    attacker = db.query(Hero).filter(Hero.id == data.attacker_id).first()
+    defender = db.query(Hero).filter(Hero.id == data.defender_id).first()
+
+    if not attacker:
+        db.close()
+        raise HTTPException(status_code=404, detail="Attacker hero not found")
+    if not defender:
+        db.close()
+        raise HTTPException(status_code=404, detail="Defender hero not found")
+    if attacker.owner_id != current_user["user_id"]:
+        db.close()
+        raise HTTPException(status_code=403, detail="Not your attacker hero")
+    if attacker.owner_id == defender.owner_id:
+        db.close()
+        raise HTTPException(status_code=400, detail="Cannot attack your own hero")
+    if attacker.hp <= 0:
+        db.close()
+        raise HTTPException(status_code=400, detail="Attacker is knocked out (0 HP). Heal first")
+    if defender.hp <= 0:
+        db.close()
+        raise HTTPException(status_code=400, detail="Defender is already knocked out (0 HP)")
+
+    defender_items = db.query(Equipment).filter(Equipment.hero_id == defender.id).all()
+    total_armor = sum(i.armor_bonus for i in defender_items)
+    base_dmg = CLASS_BASE_DAMAGE.get(attacker.hero_class, 25)
+    net_damage = max(5, base_dmg - total_armor)
+
+    defender.hp = max(0, defender.hp - net_damage)
+    knockout = defender.hp == 0
+    reward = 100 if knockout else 15
+    attacker.credits = min(10000, attacker.credits + reward)
+
+    db.commit()
+    db.refresh(attacker)
+    db.refresh(defender)
+
+    battle_record = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "attacker": {"id": attacker.id, "nickname": attacker.nickname, "class": attacker.hero_class},
+        "defender": {"id": defender.id, "nickname": defender.nickname, "armor": total_armor},
+        "damage_dealt": net_damage,
+        "defender_hp_left": defender.hp,
+        "knockout": knockout,
+        "reward_credits": reward,
+    }
+    r.lpush("arena:battles", json.dumps(battle_record, ensure_ascii=False))
+    r.ltrim("arena:battles", 0, 19)
+
+    db.close()
+    return {
+        "status": "knockout" if knockout else "hit",
+        "damage_dealt": net_damage,
+        "defender_armor": total_armor,
+        "defender_hp_left": defender.hp,
+        "reward_credits": reward,
+        "attacker_credits": attacker.credits,
+    }
+
+
+@app.get("/arena/logs")
+def get_arena_logs(current_user: dict = Depends(get_current_user)):
+    raw_logs = r.lrange("arena:battles", 0, 19)
+    return [json.loads(entry) for entry in raw_logs]
+
+
+@app.post("/heroes/{hero_id}/heal")
+def heal_hero(hero_id: int, current_user: dict = Depends(get_current_user)):
+    db = SessionLocal()
+    hero = db.query(Hero).filter(Hero.id == hero_id).first()
+    if not hero:
+        db.close()
+        raise HTTPException(status_code=404, detail="Hero not found")
+    if hero.owner_id != current_user["user_id"]:
+        db.close()
+        raise HTTPException(status_code=403, detail="Not your hero")
+    if hero.hp >= 100:
+        db.close()
+        raise HTTPException(status_code=400, detail="Hero already at full HP (100)")
+    if hero.credits < 30:
+        db.close()
+        raise HTTPException(status_code=400, detail="Not enough credits (heal costs 30)")
+
+    hero.credits -= 30
+    hero.hp = 100
+    db.commit()
+    db.refresh(hero)
+    db.close()
+    return {"status": "healed", "hp": hero.hp, "remaining_credits": hero.credits}
