@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: qa-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: qa_user
+      POSTGRES_PASSWORD: qa_password
+      POSTGRES_DB: qa_arena
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:alpine
+    container_name: qa-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  redis-insight:
+    image: redis/redisinsight:latest
+    container_name: qa-redis-ui
+    restart: unless-stopped
+    ports:
+      - "5540:5540"
+    depends_on:
+      - redis
+
+  auth-hero:
+    build: ./auth-hero
+    container_name: qa-auth-hero
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://qa_user:qa_password@postgres:5432/qa_arena
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
+
+  qa-frontend:
+    image: nginx:alpine
+    container_name: qa-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./qa-frontend:/usr/share/nginx/html:ro

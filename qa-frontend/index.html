@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA Arena — UI v1.3.0 | RPG API Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Press+Start+2P&family=Tektur:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       QA ARENA — DESIGN TOKENS (UI v1.3.0)
+       ========================================================================== */
+    :root {
+      --font-brand: 'Press Start 2P', 'JetBrains Mono', monospace;
+      --font-display: 'Tektur', 'JetBrains Mono', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+      --radius-sm: 2px;
+      --radius-md: 4px;
+      --transition-theme: background-color 0.3s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* NIGHT THEME — Deep Starry Sky & Constellations */
+    [data-theme="night"] {
+      --bg-canvas: #070C1A;
+      --sky-gradient:
+        radial-gradient(circle at 88% 10%, rgba(254, 243, 199, 0.16) 0%, rgba(147, 197, 253, 0.06) 24%, transparent 50%),
+        radial-gradient(ellipse 65% 40% at 20% 0%, rgba(45, 75, 138, 0.24) 0%, transparent 70%),
+        linear-gradient(180deg, #040711 0%, #091022 46%, #101A34 84%, #162344 100%);
+      --bg-panel: rgba(22, 30, 48, 0.94);
+      --bg-panel-alt: rgba(30, 40, 62, 0.96);
+      --bg-well: #0E1422;
+      --bg-slot-empty: #131A2B;
+      --bg-slot-filled: #222D45;
+      --bg-console: #090D17;
+      --bg-console-entry: #111726;
+
+      --border-hard: #060911;
+      --border-subtle: #313F5C;
+      --border-slot: #44557A;
+      --bevel-light: rgba(191, 219, 254, 0.08);
+      --shadow-hard: #05070E;
+
+      --text-primary: #ECF1FA;
+      --text-secondary: #A1B2CF;
+      --text-muted: #687A99;
+      --text-accent: #F6C87A;
+
+      --accent-amber: #EAB96B;
+      --accent-amber-text: #181208;
+      --accent-amber-glow: rgba(234, 185, 107, 0.26);
+
+      --accent-terra: #C45D47;
+      --accent-terra-hover: #D46B54;
+      --accent-terra-text: #FFF7F2;
+
+      --accent-moss: #659B56;
+      --accent-moss-bg: rgba(101, 155, 86, 0.16);
+      --accent-moss-border: #659B56;
+
+      --accent-sky: #5E9EC2;
+      --accent-sky-bg: rgba(94, 158, 194, 0.16);
+
+      --accent-danger: #D95B4A;
+      --accent-danger-bg: rgba(217, 91, 74, 0.16);
+
+      --accent-warn: #E09F45;
+      --accent-warn-bg: rgba(224, 159, 69, 0.16);
+
+      --hp-fill: linear-gradient(90deg, #528244, #74AE63);
+      --lamp-bulb: #FDE68A;
+      --lamp-ray: rgba(253, 230, 138, 0.22);
+      --night-sky-opacity: 1;
+      --day-sky-opacity: 0;
+    }
+
+    /* DAY THEME — Rich Warm Setting Sun Orange Gradient */
+    [data-theme="day"] {
+      --bg-canvas: #E67E32;
+      --sky-gradient:
+        radial-gradient(circle at 16% 10%, rgba(255, 232, 145, 0.78) 0%, rgba(255, 178, 72, 0.42) 32%, transparent 65%),
+        radial-gradient(ellipse 80% 45% at 50% 100%, rgba(168, 52, 20, 0.55) 0%, transparent 72%),
+        linear-gradient(180deg, #F5B849 0%, #EE8933 44%, #DC6024 78%, #BA431B 100%);
+      --bg-panel: #FAF0E2;
+      --bg-panel-alt: #EEDBC4;
+      --bg-well: #FFF9F1;
+      --bg-slot-empty: #E6CFAF;
+      --bg-slot-filled: #FCF3E6;
+      --bg-console: #1F1814;
+      --bg-console-entry: #29201B;
+
+      --border-hard: #3B2314;
+      --border-subtle: #C49E78;
+      --border-slot: #9E7854;
+      --bevel-light: rgba(255, 253, 248, 0.85);
+      --shadow-hard: #3B2314;
+
+      --text-primary: #2B180D;
+      --text-secondary: #63412C;
+      --text-muted: #8C664E;
+      --text-accent: #C74B16;
+
+      --accent-amber: #F08B24;
+      --accent-amber-text: #241103;
+      --accent-amber-glow: rgba(240, 139, 36, 0.34);
+
+      --accent-terra: #CF521D;
+      --accent-terra-hover: #DE5F28;
+      --accent-terra-text: #FFF9F2;
+
+      --accent-moss: #52823E;
+      --accent-moss-bg: rgba(82, 130, 62, 0.15);
+      --accent-moss-border: #52823E;
+
+      --accent-sky: #3E7587;
+      --accent-sky-bg: rgba(62, 117, 135, 0.15);
+
+      --accent-danger: #C2412B;
+      --accent-danger-bg: rgba(194, 65, 43, 0.15);
+
+      --accent-warn: #CC7618;
+      --accent-warn-bg: rgba(204, 118, 24, 0.16);
+
+      --hp-fill: linear-gradient(90deg, #4E7D3B, #70A35A);
+      --lamp-bulb: #FFA42E;
+      --lamp-ray: rgba(255, 164, 46, 0.32);
+      --night-sky-opacity: 0;
+      --day-sky-opacity: 1;
+    }
+
+    /* ==========================================================================
+       BASE & ATMOSPHERIC SKY BACKDROP
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      background-image: var(--sky-gradient);
+      background-attachment: fixed;
+      min-height: 100vh;
+      transition: var(--transition-theme);
+      padding: 16px;
+      position: relative;
+    }
+
+    .sky-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .night-sky-layer {
+      position: absolute;
+      inset: 0;
+      opacity: var(--night-sky-opacity);
+      transition: opacity 0.4s ease;
+    }
+
+    .day-sky-layer {
+      position: absolute;
+      inset: 0;
+      opacity: var(--day-sky-opacity);
+      transition: opacity 0.4s ease;
+    }
+
+    .sunset-orb {
+      position: absolute;
+      top: 24px;
+      left: 11%;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 244, 184, 0.75) 0%, rgba(255, 196, 86, 0.38) 52%, transparent 75%);
+      filter: blur(2px);
+    }
+
+    .constellations-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .constellation-line {
+      stroke: rgba(165, 202, 255, 0.22);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+      fill: none;
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% {
+        opacity: var(--star-max, 0.95);
+        transform: scale(1);
+      }
+      50% {
+        opacity: var(--star-min, 0.2);
+        transform: scale(0.78);
+      }
+    }
+
+    .twinkle-star {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: starTwinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .night-moon {
+      position: absolute;
+      top: 18px;
+      right: 5%;
+      width: 58px;
+      height: 58px;
+      opacity: 0.82;
+      filter: drop-shadow(0 0 16px rgba(254, 243, 199, 0.38));
+    }
+
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       HARDWARE MODULE FRAME
+       ========================================================================== */
+    .module-box {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-hard);
+      border-radius: var(--radius-md);
+      box-shadow:
+        inset 0 2px 0 var(--bevel-light),
+        4px 4px 0 var(--shadow-hard);
+      transition: var(--transition-theme);
+      position: relative;
+    }
+
+    .module-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--bg-panel-alt);
+      border-bottom: 2px solid var(--border-hard);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .module-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .module-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-well);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .version-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      background: var(--accent-amber);
+      color: var(--accent-amber-text);
+      border: 1px solid var(--border-hard);
+      border-radius: 2px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .version-badge.api-ver {
+      background: var(--accent-sky-bg);
+      color: var(--accent-sky);
+      border-color: var(--accent-sky);
+    }
+
+    .module-body {
+      padding: 12px;
+    }
+
+    /* ==========================================================================
+       1. HEADER & 2. SESSION BAR
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lamp-fixture {
+      width: 40px;
+      height: 40px;
+      background: var(--bg-panel-alt);
+      border: 2px solid var(--border-hard);
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 var(--bevel-light), 2px 2px 0 var(--shadow-hard);
+      position: relative;
+    }
+
+    [data-theme="night"] .lamp-fixture {
+      box-shadow: 0 0 14px rgba(253, 230, 138, 0.25), 2px 2px 0 var(--shadow-hard);
+    }
+
+    [data-theme="day"] .lamp-fixture {
+      box-shadow: 0 0 12px rgba(242, 163, 84, 0.3), 2px 2px 0 var(--shadow-hard);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-family: var(--font-brand);
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .api-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: var(--bg-well);
+      border: 2px solid var(--border-hard);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+
+    .api-status-pill:active {
+      transform: translate(1px, 1px);
+    }
+
+    .status-led {
+      width: 9px;
+      height: 9px;
+      border: 1px solid var(--border-hard);
+      background: var(--accent-warn);
+      display: inline-block;
+    }
+
+    .status-led.online {
+      background: #67B84F;
+      box-shadow: 0 0 6px rgba(103, 184, 79, 0.7);
+    }
+
+    .status-led.offline {
+      background: #D65745;
+      box-shadow: 0 0 6px rgba(214, 87, 69, 0.7);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .session-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      background: var(--bg-panel-alt);
+      border: 2px solid var(--border-hard);
+      border-radius: var(--radius-sm);
+      flex-wrap: wrap;
+    }
+
+    .session-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .session-user-highlight {
+      color: var(--text-accent);
+      font-weight: 700;
+    }
+
+    .theme-rocker {
+      display: inline-flex;
+      background: var(--bg-well);
+      border: 2px solid var(--border-hard);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      box-shadow: 2px 2px 0 var(--shadow-hard);
+    }
+
+    .theme-btn {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 5px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: 1px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .theme-btn.active {
+      background: var(--accent-amber);
+      color: var(--accent-amber-text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    /* ==========================================================================
+       MAIN WORKBENCH GRID (3 COLUMNS ON DESKTOP)
+       ========================================================================== */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 355px minmax(420px, 1fr) 410px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1280px) {
+      .workbench-grid {
+        grid-template-columns: 345px 1fr;
+      }
+      .console-column {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .controls-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       FORM ELEMENTS & TACTILE PIXEL BUTTONS
+       ========================================================================== */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
+    }
+
+    .char-counter {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 2px;
+      background: var(--bg-well);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .char-counter.valid {
+      color: var(--accent-moss);
+      border-color: var(--accent-moss-border);
+      background: var(--accent-moss-bg);
+    }
+
+    .char-counter.invalid {
+      color: var(--accent-danger);
+      border-color: var(--accent-danger);
+      background: var(--accent-danger-bg);
+    }
+
+    input, select {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-primary);
+      background: var(--bg-well);
+      border: 2px solid var(--border-hard);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.12);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.8;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-amber);
+      box-shadow:
+        inset 2px 2px 0 rgba(0, 0, 0, 0.12),
+        0 0 0 2px var(--accent-amber-glow);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      padding: 7px 12px;
+      border: 2px solid var(--border-hard);
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel-alt);
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 0 var(--bevel-light), 2px 2px 0 var(--shadow-hard);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.15s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--shadow-hard);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--accent-terra);
+      color: var(--accent-terra-text);
+    }
+
+    .btn-amber {
+      background: var(--accent-amber);
+      color: var(--accent-amber-text);
+    }
+
+    .btn-moss {
+      background: var(--accent-moss);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background: var(--accent-danger-bg);
+      color: var(--accent-danger);
+      border-color: var(--border-hard);
+    }
+
+    .btn-danger:hover {
+      background: var(--accent-danger);
+      color: #FFFFFF;
+    }
+
+    .btn-danger-solid {
+      background: var(--accent-danger);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 4px 9px;
+    }
+
+    @keyframes lampSpotlight {
+      0% {
+        box-shadow: inset 0 2px 0 var(--bevel-light), 0 0 0 3px var(--accent-amber), 0 0 22px var(--accent-amber-glow), 4px 4px 0 var(--shadow-hard);
+      }
+      100% {
+        box-shadow: inset 0 2px 0 var(--bevel-light), 4px 4px 0 var(--shadow-hard);
+      }
+    }
+
+    .lamp-flash {
+      animation: lampSpotlight 0.85s ease-out;
+    }
+
+    .mini-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-hard);
+      background: var(--bg-well);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .mini-switch button {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .mini-switch button.active {
+      background: var(--accent-sky);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       6. HERO CARDS & INTERACTIVE WORKBENCH INVENTORY
+       ========================================================================== */
+    .arena-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .workbench-hint {
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-well);
+      border: 1px dashed var(--border-subtle);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .heroes-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .empty-arena {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--bg-well);
+      border: 2px dashed var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+    }
+
+    .empty-arena-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .hero-card {
+      background: var(--bg-panel-alt);
+      border: 2px solid var(--border-hard);
+      border-radius: var(--radius-sm);
+      box-shadow: inset 0 1px 0 var(--bevel-light), 3px 3px 0 var(--shadow-hard);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .hero-card:hover {
+      border-color: var(--accent-amber);
+    }
+
+    .hero-card-top {
+      padding: 10px 12px;
+      background: var(--bg-panel);
+      border-bottom: 2px solid var(--border-hard);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .class-avatar {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      background: var(--bg-well);
+      border: 2px solid var(--border-hard);
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      box-shadow: 2px 2px 0 var(--shadow-hard);
+    }
+
+    .hero-name-wrap {
+      min-width: 0;
+    }
+
+    .hero-nickname {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .meta-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 2px;
+      background: var(--bg-well);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .meta-chip.id-chip {
+      cursor: pointer;
+      color: var(--text-accent);
+      border-color: var(--accent-amber);
+    }
+
+    .meta-chip.id-chip:hover {
+      background: var(--accent-amber);
+      color: var(--accent-amber-text);
+    }
+
+    .meta-chip.class-chip {
+      color: var(--accent-sky);
+      background: var(--accent-sky-bg);
+      border-color: var(--accent-sky);
+      text-transform: uppercase;
+    }
+
+    .meta-chip.armor-sum-chip {
+      color: var(--accent-moss);
+      background: var(--accent-moss-bg);
+      border-color: var(--accent-moss);
+    }
+
+    .hero-hp-strip {
+      padding: 7px 12px;
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hp-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-moss);
+      white-space: nowrap;
+    }
+
+    .hp-track {
+      flex: 1;
+      height: 10px;
+      background: var(--bg-well);
+      border: 2px solid var(--border-hard);
+      border-radius: 1px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hp-fill {
+      height: 100%;
+      background: var(--hp-fill);
+      transition: width 0.25s ease;
+    }
+
+    .inventory-section {
+      padding: 10px 12px;
+      flex: 1;
+    }
+
+    .inventory-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .equip-slot {
+      border: 2px solid var(--border-slot);
+      border-radius: var(--radius-sm);
+      padding: 7px 8px;
+      min-height: 66px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.08s ease;
+      position: relative;
+    }
+
+    .equip-slot.empty {
+      background: var(--bg-slot-empty);
+      border-style: dashed;
+    }
+
+    .equip-slot.filled {
+      background: var(--bg-slot-filled);
+      border-style: solid;
+      border-color: var(--border-hard);
+      box-shadow: inset 0 1px 0 var(--bevel-light), 2px 2px 0 var(--shadow-hard);
+    }
+
+    .equip-slot:hover {
+      border-color: var(--accent-amber);
+    }
+
+    .slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .slot-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .unequip-btn {
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--border-hard);
+      background: var(--accent-danger-bg);
+      color: var(--accent-danger);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      border-radius: 2px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .unequip-btn:hover {
+      background: var(--accent-danger);
+      color: #FFFFFF;
+    }
+
+    .slot-item-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .slot-item-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 3px;
+      font-size: 10px;
+    }
+
+    .armor-tag {
+      color: var(--accent-moss);
+      font-weight: 700;
+    }
+
+    .item-id-tag {
+      color: var(--text-muted);
+    }
+
+    .slot-null-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slot-null-cta {
+      font-size: 10px;
+      color: var(--text-accent);
+      opacity: 0.9;
+    }
+
+    .extra-items-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rename-drawer {
+      padding: 8px 12px;
+      background: var(--bg-well);
+      border-top: 2px solid var(--border-hard);
+      display: none;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .rename-drawer.open {
+      display: flex;
+    }
+
+    .rename-drawer input {
+      padding: 4px 7px;
+      font-size: 12px;
+    }
+
+    .hero-card-actions {
+      padding: 8px 12px;
+      background: var(--bg-panel);
+      border-top: 2px solid var(--border-hard);
+      display: flex;
+      gap: 8px;
+    }
+
+    .hero-card-actions .btn {
+      flex: 1;
+    }
+
+    /* ==========================================================================
+       7. LIVE API NETWORK CONSOLE
+       ========================================================================== */
+    .console-box {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 135px);
+      min-height: 540px;
+      position: sticky;
+      top: 16px;
+    }
+
+    @media (max-width: 1280px) {
+      .console-box {
+        position: static;
+        max-height: 460px;
+        min-height: 320px;
+      }
+    }
+
+    .console-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 12px;
+      background: var(--bg-panel);
+      border-bottom: 2px solid var(--border-hard);
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 4px;
+    }
+
+    .filter-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border: 1px solid var(--border-hard);
+      background: var(--bg-well);
+      color: var(--text-secondary);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--accent-amber);
+      color: var(--accent-amber-text);
+    }
+
+    .console-stream {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-console);
+      color: #EAEFF8;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .log-entry {
+      background: var(--bg-console-entry);
+      border: 1px solid #2A344A;
+      border-left: 4px solid #687A99;
+      border-radius: 2px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-entry.status-2xx {
+      border-left-color: #67B84F;
+    }
+
+    .log-entry.status-4xx {
+      border-left-color: #EAB96B;
+    }
+
+    .log-entry.status-422,
+    .log-entry.status-5xx,
+    .log-entry.status-err {
+      border-left-color: #E05A47;
+    }
+
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .log-req-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .method-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 2px;
+      color: #0F131A;
+    }
+
+    .method-GET { background: #64B5D6; }
+    .method-POST { background: #7BC462; }
+    .method-PATCH { background: #F4B860; }
+    .method-DELETE { background: #E87461; }
+    .method-LOCAL { background: #B892FF; }
+    .method-GUARD { background: #F59E0B; }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    .status-badge.s-2xx {
+      background: rgba(103, 184, 79, 0.2);
+      color: #86E06C;
+      border: 1px solid #67B84F;
+    }
+
+    .status-badge.s-4xx {
+      background: rgba(234, 185, 107, 0.22);
+      color: #FCD34D;
+      border: 1px solid #EAB96B;
+    }
+
+    .status-badge.s-err {
+      background: rgba(224, 90, 71, 0.22);
+      color: #FF8575;
+      border: 1px solid #E05A47;
+    }
+
+    .log-meta {
+      font-size: 10px;
+      color: #8E9EB8;
+      display: flex;
+      gap: 8px;
+    }
+
+    .log-payload {
+      font-size: 11px;
+      color: #FDE68A;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 4px 6px;
+      border-radius: 2px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-body {
+      font-size: 11px;
+      color: #DCE3F0;
+      background: rgba(0, 0, 0, 0.38);
+      padding: 5px 7px;
+      border-radius: 2px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .log-body.is-error {
+      color: #FCA5A5;
+    }
+
+    /* ==========================================================================
+       8. DELETE ACCOUNT MODAL (WITH NICKNAME CONFIRMATION)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(6, 9, 17, 0.8);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .danger-callout {
+      background: var(--accent-danger-bg);
+      border: 1px solid var(--accent-danger);
+      color: var(--text-primary);
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .modal-feedback {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-danger-bg);
+      border: 1px solid var(--accent-danger);
+      color: var(--accent-danger);
+      word-break: break-word;
+    }
+
+    .modal-feedback.visible {
+      display: block;
+    }
+
+    /* ==========================================================================
+       9. VERSION FOOTER BAR
+       ========================================================================== */
+    .version-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <!-- ATMOSPHERIC SKY BACKDROP (TWINKLING STARS + CONSTELLATIONS / SETTING SUN) -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="day-sky-layer">
+      <div class="sunset-orb"></div>
+    </div>
+
+    <div class="night-sky-layer">
+      <svg class="constellations-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+        <!-- Big Dipper -->
+        <polyline class="constellation-line" points="95,90 165,78 225,105 280,145 365,138 385,195 295,198 280,145" />
+        <circle class="twinkle-star" cx="95" cy="90" r="2.2" fill="#FEF3C7" style="--dur:3.4s;--delay:-0.4s;--star-min:0.25;" />
+        <circle class="twinkle-star" cx="165" cy="78" r="1.8" fill="#BAE6FD" style="--dur:4.1s;--delay:-1.7s;--star-min:0.3;" />
+        <circle class="twinkle-star" cx="225" cy="105" r="2.0" fill="#FFFFFF" style="--dur:2.9s;--delay:-2.3s;--star-min:0.2;" />
+        <circle class="twinkle-star" cx="280" cy="145" r="2.4" fill="#FDE68A" style="--dur:4.8s;--delay:-0.9s;--star-min:0.35;" />
+        <circle class="twinkle-star" cx="365" cy="138" r="1.9" fill="#FFFFFF" style="--dur:3.6s;--delay:-3.1s;--star-min:0.25;" />
+        <circle class="twinkle-star" cx="385" cy="195" r="2.1" fill="#BAE6FD" style="--dur:5.2s;--delay:-1.2s;--star-min:0.2;" />
+        <circle class="twinkle-star" cx="295" cy="198" r="1.8" fill="#FEF3C7" style="--dur:3.1s;--delay:-2.8s;--star-min:0.3;" />
+
+        <!-- Cassiopeia -->
+        <polyline class="constellation-line" points="650,62 695,112 745,78 795,124 848,68" />
+        <circle class="twinkle-star" cx="650" cy="62" r="2.1" fill="#FFFFFF" style="--dur:3.9s;--delay:-1.1s;--star-min:0.22;" />
+        <circle class="twinkle-star" cx="695" cy="112" r="2.5" fill="#FDE68A" style="--dur:2.7s;--delay:-0.3s;--star-min:0.3;" />
+        <circle class="twinkle-star" cx="745" cy="78" r="1.9" fill="#BAE6FD" style="--dur:4.6s;--delay:-2.5s;--star-min:0.25;" />
+        <circle class="twinkle-star" cx="795" cy="124" r="2.2" fill="#FFFFFF" style="--dur:3.3s;--delay:-1.9s;--star-min:0.2;" />
+        <circle class="twinkle-star" cx="848" cy="68" r="2.0" fill="#FEF3C7" style="--dur:5.0s;--delay:-3.4s;--star-min:0.28;" />
+
+        <!-- Orion -->
+        <polyline class="constellation-line" points="1160,115 1235,102 1215,175 1198,182 1180,189 1142,255 1248,248 1215,175" />
+        <polyline class="constellation-line" points="1160,115 1180,189 1142,255" />
+        <circle class="twinkle-star" cx="1160" cy="115" r="2.6" fill="#FDBA74" style="--dur:3.5s;--delay:-0.8s;--star-min:0.35;" />
+        <circle class="twinkle-star" cx="1235" cy="102" r="2.3" fill="#BAE6FD" style="--dur:4.3s;--delay:-2.1s;--star-min:0.25;" />
+        <circle class="twinkle-star" cx="1180" cy="189" r="2.0" fill="#FFFFFF" style="--dur:2.8s;--delay:-1.4s;--star-min:0.2;" />
+        <circle class="twinkle-star" cx="1198" cy="182" r="2.1" fill="#FEF3C7" style="--dur:3.2s;--delay:-0.2s;--star-min:0.25;" />
+        <circle class="twinkle-star" cx="1215" cy="175" r="2.0" fill="#FFFFFF" style="--dur:3.8s;--delay:-2.9s;--star-min:0.2;" />
+        <circle class="twinkle-star" cx="1142" cy="255" r="2.2" fill="#BAE6FD" style="--dur:4.9s;--delay:-1.6s;--star-min:0.3;" />
+        <circle class="twinkle-star" cx="1248" cy="248" r="2.7" fill="#E0F2FE" style="--dur:3.0s;--delay:-2.4s;--star-min:0.35;" />
+
+        <!-- Lyra / Cygnus -->
+        <polyline class="constellation-line" points="58,520 105,575 152,630 62,615 105,575 148,535" />
+        <circle class="twinkle-star" cx="58" cy="520" r="2.4" fill="#BAE6FD" style="--dur:3.7s;--delay:-1.3s;--star-min:0.3;" />
+        <circle class="twinkle-star" cx="105" cy="575" r="2.0" fill="#FFFFFF" style="--dur:4.4s;--delay:-0.6s;--star-min:0.2;" />
+        <circle class="twinkle-star" cx="152" cy="630" r="1.8" fill="#FEF3C7" style="--dur:3.1s;--delay:-2.7s;--star-min:0.25;" />
+        <circle class="twinkle-star" cx="62" cy="615" r="1.9" fill="#FFFFFF" style="--dur:5.1s;--delay:-1.8s;--star-min:0.2;" />
+        <circle class="twinkle-star" cx="148" cy="535" r="2.1" fill="#FDE68A" style="--dur:2.9s;--delay:-3.2s;--star-min:0.28;" />
+
+        <!-- Southern Triangle -->
+        <polyline class="constellation-line" points="1450,590 1535,645 1475,725 1450,590" />
+        <circle class="twinkle-star" cx="1450" cy="590" r="2.2" fill="#FDE68A" style="--dur:3.6s;--delay:-0.9s;--star-min:0.25;" />
+        <circle class="twinkle-star" cx="1535" cy="645" r="2.5" fill="#BAE6FD" style="--dur:4.2s;--delay:-2.2s;--star-min:0.3;" />
+        <circle class="twinkle-star" cx="1475" cy="725" r="1.9" fill="#FFFFFF" style="--dur:3.0s;--delay:-1.5s;--star-min:0.2;" />
+
+        <!-- Scattered Field Stars -->
+        <circle class="twinkle-star" cx="42" cy="185" r="1.3" fill="#FFFFFF" style="--dur:2.6s;--delay:-0.5s;" />
+        <circle class="twinkle-star" cx="132" cy="295" r="1.6" fill="#BAE6FD" style="--dur:4.5s;--delay:-2.1s;" />
+        <circle class="twinkle-star" cx="245" cy="36" r="1.4" fill="#FEF3C7" style="--dur:3.3s;--delay:-1.4s;" />
+        <circle class="twinkle-star" cx="465" cy="84" r="1.8" fill="#FFFFFF" style="--dur:5.4s;--delay:-3.0s;" />
+        <circle class="twinkle-star" cx="535" cy="42" r="1.2" fill="#BAE6FD" style="--dur:2.8s;--delay:-0.9s;" />
+        <circle class="twinkle-star" cx="585" cy="168" r="1.5" fill="#FDE68A" style="--dur:4.1s;--delay:-2.6s;" />
+        <circle class="twinkle-star" cx="935" cy="48" r="1.7" fill="#FFFFFF" style="--dur:3.5s;--delay:-1.1s;" />
+        <circle class="twinkle-star" cx="1015" cy="132" r="1.3" fill="#BAE6FD" style="--dur:4.9s;--delay:-3.3s;" />
+        <circle class="twinkle-star" cx="1085" cy="54" r="2.0" fill="#FEF3C7" style="--dur:3.1s;--delay:-0.7s;" />
+        <circle class="twinkle-star" cx="1335" cy="64" r="1.5" fill="#FFFFFF" style="--dur:4.7s;--delay:-2.4s;" />
+        <circle class="twinkle-star" cx="1545" cy="195" r="1.8" fill="#BAE6FD" style="--dur:3.4s;--delay:-1.6s;" />
+        <circle class="twinkle-star" cx="1565" cy="365" r="1.4" fill="#FDE68A" style="--dur:5.2s;--delay:-2.8s;" />
+        <circle class="twinkle-star" cx="28" cy="380" r="1.5" fill="#BAE6FD" style="--dur:3.9s;--delay:-1.9s;" />
+        <circle class="twinkle-star" cx="35" cy="790" r="1.7" fill="#FEF3C7" style="--dur:4.3s;--delay:-0.4s;" />
+        <circle class="twinkle-star" cx="1555" cy="835" r="1.6" fill="#FFFFFF" style="--dur:3.2s;--delay:-2.5s;" />
+        <circle class="twinkle-star" cx="480" cy="865" r="1.4" fill="#BAE6FD" style="--dur:4.8s;--delay:-1.2s;" />
+        <circle class="twinkle-star" cx="980" cy="875" r="1.7" fill="#FDE68A" style="--dur:3.6s;--delay:-2.9s;" />
+
+        <!-- 4-point Sparkle Stars -->
+        <g class="twinkle-star" style="--dur:3.8s;--delay:-1.0s;--star-min:0.35;">
+          <rect x="498" y="114" width="2" height="8" fill="#FEF3C7"/>
+          <rect x="495" y="117" width="8" height="2" fill="#FEF3C7"/>
+        </g>
+        <g class="twinkle-star" style="--dur:4.4s;--delay:-2.3s;--star-min:0.3;">
+          <rect x="1048" y="88" width="2" height="8" fill="#BAE6FD"/>
+          <rect x="1045" y="91" width="8" height="2" fill="#BAE6FD"/>
+        </g>
+        <g class="twinkle-star" style="--dur:3.2s;--delay:-0.6s;--star-min:0.35;">
+          <rect x="1518" y="445" width="2" height="8" fill="#FDE68A"/>
+          <rect x="1515" y="448" width="8" height="2" fill="#FDE68A"/>
+        </g>
+      </svg>
+
+      <!-- Pixel Crescent Moon -->
+      <svg class="night-moon" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="6" y="1" width="4" height="1" fill="#FEF3C7"/>
+        <rect x="4" y="2" width="4" height="1" fill="#FEF3C7"/>
+        <rect x="3" y="3" width="3" height="2" fill="#FDE68A"/>
+        <rect x="2" y="5" width="3" height="6" fill="#FDE68A"/>
+        <rect x="3" y="11" width="3" height="2" fill="#FDE68A"/>
+        <rect x="4" y="13" width="4" height="1" fill="#FEF3C7"/>
+        <rect x="6" y="14" width="4" height="1" fill="#FEF3C7"/>
+        <rect x="10" y="13" width="2" height="1" fill="#FDE68A"/>
+        <rect x="10" y="2" width="2" height="1" fill="#FDE68A"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- DELETE ACCOUNT CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="deleteAccountModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="module-box modal-card">
+      <div class="module-header">
+        <h2 class="module-title" id="deleteModalTitle">Удаление аккаунта</h2>
+        <span class="module-tag">DELETE /auth/users/{id}</span>
+      </div>
+      <div class="module-body">
+        <div class="danger-callout">
+          <strong>Внимание:</strong> аккаунт <strong id="modalCurrentUserLabel">—</strong> (<code>user_id: <span id="modalCurrentUserIdLabel">—</span></code>), а также все его герои и экипировка будут удалены безвозвратно.
+        </div>
+
+        <form id="deleteAccountForm" autocomplete="off">
+          <div class="form-group">
+            <label for="deleteConfirmNickInput">Введите ваш никнейм для подтверждения</label>
+            <input type="text" id="deleteConfirmNickInput" placeholder="Введите точный ник..." />
+          </div>
+
+          <div class="form-group">
+            <label for="deleteTargetUserIdInput">Target User ID (для QA-проверки IDOR / 403 / 404)</label>
+            <input type="number" id="deleteTargetUserIdInput" placeholder="1" />
+          </div>
+
+          <div class="modal-feedback" id="deleteModalError"></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn" style="flex: 1;" id="cancelDeleteAccountBtn">Отмена</button>
+            <button type="submit" class="btn btn-danger-solid" style="flex: 1;">🗑 Удалить навсегда</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 1. HEADER + VERSIONING + 2. SESSION STATUS BAR -->
+    <header class="module-box topbar">
+      <div class="brand-cluster">
+        <div class="lamp-fixture" title="QA Arena Workbench">
+          <svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="6" y="1" width="4" height="2" fill="#6E788A"/>
+            <rect x="4" y="3" width="8" height="2" fill="#C45D47"/>
+            <rect x="3" y="5" width="10" height="2" fill="#DA745B"/>
+            <rect x="5" y="7" width="6" height="2" fill="var(--lamp-bulb)"/>
+            <polygon points="3,9 13,9 15,15 1,15" fill="var(--lamp-ray)"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">QA ARENA</span>
+            <span class="version-badge" title="Версия веб-клиента (index.html)">UI v1.3.0</span>
+            <span class="version-badge api-ver" id="apiVersionBadge" title="Версия бэкенда из /openapi.json">API v1.3.0</span>
+          </div>
+          <div class="brand-sub">
+            <span>API SANDBOX // RPG BENCH</span>
+            <span>•</span>
+            <span id="baseUrlLabel">http://100.111.154.94:8000</span>
+          </div>
+        </div>
+
+        <button type="button" class="api-status-pill" id="apiPingBtn" title="Проверить доступность API и обновить версию">
+          <span class="status-led" id="apiLed"></span>
+          <span id="apiStatusText">API: ПРОВЕРКА...</span>
+        </button>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="session-box">
+          <span class="session-text" id="sessionStatusText">Статус: Не авторизован</span>
+          <button type="button" class="btn btn-danger btn-sm" id="openDeleteAccountBtn" style="display: none;" title="Удалить текущего пользователя (DELETE /auth/users/{id})">🗑 Удалить аккаунт</button>
+          <button type="button" class="btn btn-sm" id="logoutBtn" style="display: none;">Выйти</button>
+        </div>
+
+        <div class="theme-rocker" role="group" aria-label="Переключатель темы День / Ночь">
+          <button type="button" class="theme-btn" id="themeDayBtn" data-set-theme="day">☀ ДЕНЬ</button>
+          <button type="button" class="theme-btn" id="themeNightBtn" data-set-theme="night">☾ НОЧЬ</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN WORKBENCH -->
+    <main class="workbench-grid">
+      <div class="controls-column">
+        <!-- 3. AUTH & REGISTER BLOCK -->
+        <section class="module-box">
+          <div class="module-header">
+            <h2 class="module-title">
+              <span>01. Доступ / Сессия</span>
+            </h2>
+            <div class="mini-switch" title="Формат тела POST /auth/login (для проверки API)">
+              <button type="button" id="authModeJson" class="active">JSON</button>
+              <button type="button" id="authModeForm">FORM</button>
+            </div>
+          </div>
+          <div class="module-body">
+            <form id="authForm" autocomplete="off">
+              <div class="form-group">
+                <label for="authUsername">Username</label>
+                <input type="text" id="authUsername" placeholder="qa_tester" />
+              </div>
+              <div class="form-group">
+                <label for="authPassword">Password</label>
+                <input type="password" id="authPassword" placeholder="••••••••" />
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" style="flex: 1;" id="loginBtn">Войти</button>
+                <button type="button" class="btn" style="flex: 1;" id="registerBtn">Регистрация</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 4. CREATE HERO BLOCK -->
+        <section class="module-box">
+          <div class="module-header">
+            <h2 class="module-title">02. Создание героя</h2>
+            <span class="module-tag">POST /heroes</span>
+          </div>
+          <div class="module-body">
+            <form id="createHeroForm" autocomplete="off">
+              <div class="form-group">
+                <div class="field-label-row">
+                  <label for="heroNickname">Nickname (3–15 символов)</label>
+                  <span class="char-counter" id="nickCounter">0 / 15</span>
+                </div>
+                <input type="text" id="heroNickname" placeholder="Aragorn_QA" />
+              </div>
+              <div class="form-group">
+                <label for="heroClass">Hero Class</label>
+                <select id="heroClass">
+                  <option value="warrior">warrior — Воин</option>
+                  <option value="rogue">rogue — Разбойник</option>
+                  <option value="mage">mage — Маг</option>
+                </select>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-moss btn-full">+ Создать героя</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 5. EQUIP ITEM BLOCK -->
+        <section class="module-box" id="equipModuleBox">
+          <div class="module-header">
+            <h2 class="module-title">03. Верстак экипировки</h2>
+            <span class="module-tag">POST /heroes/{id}/equip</span>
+          </div>
+          <div class="module-body">
+            <form id="equipForm" autocomplete="off">
+              <div class="form-row-2">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="equipHeroId">Hero ID</label>
+                  <input type="number" id="equipHeroId" placeholder="1" />
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="equipSlot">Slot</label>
+                  <select id="equipSlot">
+                    <option value="head">head (Голова)</option>
+                    <option value="chest">chest (Торс)</option>
+                    <option value="weapon">weapon (Оружие)</option>
+                    <option value="legs">legs (Ноги)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row-2" style="margin-bottom: 0;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="equipItemName">Item Name</label>
+                  <input type="text" id="equipItemName" placeholder="Iron Helm" />
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="equipArmorBonus">Armor Bonus</label>
+                  <input type="number" id="equipArmorBonus" placeholder="10" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-amber btn-full">Надеть предмет</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <!-- CENTER COLUMN: 6. HERO CARDS & INTERACTIVE INVENTORY -->
+      <section class="module-box">
+        <div class="module-header">
+          <h2 class="module-title">
+            <span>Стеллаж героев</span>
+            <span class="module-tag" id="heroesCountBadge">0</span>
+          </h2>
+          <div class="arena-toolbar">
+            <button type="button" class="btn btn-sm btn-primary" id="refreshHeroesBtn">↻ Обновить список</button>
+          </div>
+        </div>
+        <div class="module-body">
+          <div class="workbench-hint">
+            <span>💡</span>
+            <span><strong>QA-подсказка:</strong> кликни по любой ячейке инвентаря или <code>#ID</code> героя, чтобы подставить <code>Hero ID</code> и <code>slot</code> в форму верстака (поля остаются открытыми для негативных тестов).</span>
+          </div>
+
+          <div class="heroes-list" id="heroesContainer">
+            <div class="empty-arena">
+              <div class="empty-arena-title">Стеллаж пуст</div>
+              <div>Авторизуйся или нажми «Обновить список», чтобы загрузить героев.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: 7. LIVE API NETWORK CONSOLE -->
+      <aside class="module-box console-box">
+        <div class="module-header">
+          <h2 class="module-title">
+            <span>Network Log</span>
+            <span class="module-tag" id="logCountBadge">0</span>
+          </h2>
+          <button type="button" class="btn btn-sm" id="clearLogBtn">Очистить</button>
+        </div>
+
+        <div class="console-toolbar">
+          <div class="filter-pills">
+            <button type="button" class="filter-pill active" data-log-filter="all">ALL</button>
+            <button type="button" class="filter-pill" data-log-filter="2xx">2xx OK</button>
+            <button type="button" class="filter-pill" data-log-filter="err">4xx / 5xx</button>
+          </div>
+          <span style="font-size: 10px; color: var(--text-secondary);">Live REST Inspector</span>
+        </div>
+
+        <div class="console-stream" id="consoleStream">
+          <div class="log-entry status-2xx">
+            <div class="log-head">
+              <div class="log-req-line">
+                <span class="method-badge method-LOCAL">INIT</span>
+                <span>QA Arena Workbench UI v1.3.0 Ready</span>
+              </div>
+              <span class="status-badge s-2xx">READY</span>
+            </div>
+            <div class="log-body">Ожидание запросов к http://100.111.154.94:8000 ...</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- VERSIONING FOOTER -->
+    <footer class="module-box version-footer">
+      <div>
+        <strong>QA Arena Sandbox</strong> • Client Build: <code>index.html v1.3.0</code> • Backend: <code id="footerBackendVer">auth-hero v1.3.0</code>
+      </div>
+      <div>
+        Endpoints: <code>/auth/register</code> • <code>/auth/login</code> • <code>/auth/users/{id}</code> • <code>/heroes</code>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* ========================================================================
+       CONFIGURATION & VERSION CONSTANTS
+       ======================================================================== */
+    const FRONTEND_VERSION = '1.3.0';
+    const API_URL = 'http://100.111.154.94:8000';
+    const STORAGE_TOKEN_KEY = 'qa_token';
+    const STORAGE_USER_KEY = 'qa_user';
+    const STORAGE_USER_ID_KEY = 'qa_user_id';
+    const STORAGE_THEME_KEY = 'qa_theme';
+
+    let authLoginMode = 'json';
+    let activeLogFilter = 'all';
+    let logEntriesCount = 0;
+
+    const CANONICAL_SLOTS = [
+      { key: 'head', label: 'HEAD' },
+      { key: 'chest', label: 'CHEST' },
+      { key: 'weapon', label: 'WEAPON' },
+      { key: 'legs', label: 'LEGS' }
+    ];
+
+    /* ========================================================================
+       JWT PAYLOAD DECODER (EXTRACTS user_id & username FROM qa_token)
+       ======================================================================== */
+    function parseJwtPayload(token) {
+      if (!token || typeof token !== 'string') return null;
+      try {
+        const parts = token.split('.');
+        if (parts.length < 2) return null;
+        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(
+          atob(base64)
+            .split('')
+            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join('')
+        );
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getToken() {
+      return localStorage.getItem(STORAGE_TOKEN_KEY) || '';
+    }
+
+    function getCurrentSessionInfo() {
+      const token = getToken();
+      if (!token) return { token: '', username: '', userId: null };
+      const payload = parseJwtPayload(token);
+      const username = (payload && payload.username) || localStorage.getItem(STORAGE_USER_KEY) || 'user';
+      const userId = (payload && payload.user_id !== undefined)
+        ? payload.user_id
+        : (localStorage.getItem(STORAGE_USER_ID_KEY) || null);
+      return { token, username, userId };
+    }
+
+    /* ========================================================================
+       PIXEL SVG ICONS
+       ======================================================================== */
+    function getClassSvg(heroClass) {
+      const cls = String(heroClass || '').toLowerCase();
+      if (cls === 'warrior') {
+        return `<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="3" y="2" width="10" height="2" fill="#8D99AE"/>
+          <rect x="2" y="4" width="12" height="6" fill="#5C6B73"/>
+          <rect x="4" y="5" width="8" height="4" fill="#C45D47"/>
+          <rect x="4" y="10" width="8" height="2" fill="#5C6B73"/>
+          <rect x="6" y="12" width="4" height="2" fill="#8D99AE"/>
+          <rect x="7" y="14" width="2" height="1" fill="#8D99AE"/>
+        </svg>`;
+      }
+      if (cls === 'rogue') {
+        return `<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="11" y="2" width="2" height="2" fill="#CBD5E1"/>
+          <rect x="9" y="4" width="2" height="2" fill="#CBD5E1"/>
+          <rect x="7" y="6" width="2" height="2" fill="#94A3B8"/>
+          <rect x="4" y="8" width="4" height="2" fill="#EAB96B"/>
+          <rect x="3" y="10" width="2" height="3" fill="#7A4E36"/>
+          <rect x="2" y="13" width="2" height="1" fill="#EAB96B"/>
+        </svg>`;
+      }
+      if (cls === 'mage') {
+        return `<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="7" y="1" width="2" height="2" fill="#7DD3FC"/>
+          <rect x="5" y="3" width="6" height="3" fill="#38BDF8"/>
+          <rect x="6" y="6" width="4" height="2" fill="#0284C7"/>
+          <rect x="7" y="8" width="2" height="7" fill="#85583F"/>
+          <rect x="5" y="8" width="6" height="1" fill="#EAB96B"/>
+        </svg>`;
+      }
+      return `<svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="4" y="3" width="8" height="10" fill="#6E788A"/>
+        <rect x="6" y="5" width="4" height="4" fill="#EAB96B"/>
+      </svg>`;
+    }
+
+    function getSlotSvg(slotKey) {
+      if (slotKey === 'head') {
+        return `<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="4" y="2" width="8" height="2" fill="#94A3B8"/>
+          <rect x="3" y="4" width="10" height="7" fill="#64748B"/>
+          <rect x="5" y="7" width="2" height="2" fill="#EAB96B"/>
+          <rect x="9" y="7" width="2" height="2" fill="#EAB96B"/>
+          <rect x="4" y="11" width="8" height="2" fill="#475569"/>
+        </svg>`;
+      }
+      if (slotKey === 'chest') {
+        return `<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="2" y="3" width="12" height="3" fill="#64748B"/>
+          <rect x="4" y="6" width="8" height="7" fill="#475569"/>
+          <rect x="6" y="5" width="4" height="5" fill="#C45D47"/>
+        </svg>`;
+      }
+      if (slotKey === 'weapon') {
+        return `<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="11" y="2" width="3" height="3" fill="#CBD5E1"/>
+          <rect x="8" y="5" width="3" height="3" fill="#94A3B8"/>
+          <rect x="5" y="8" width="3" height="3" fill="#94A3B8"/>
+          <rect x="3" y="9" width="4" height="4" fill="#EAB96B"/>
+          <rect x="2" y="12" width="2" height="2" fill="#7A4E36"/>
+        </svg>`;
+      }
+      return `<svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="4" y="2" width="8" height="3" fill="#64748B"/>
+        <rect x="4" y="5" width="3" height="8" fill="#475569"/>
+        <rect x="9" y="5" width="3" height="8" fill="#475569"/>
+        <rect x="3" y="13" width="4" height="2" fill="#7A4E36"/>
+        <rect x="9" y="13" width="4" height="2" fill="#7A4E36"/>
+      </svg>`;
+    }
+
+    /* ========================================================================
+       THEME SWITCHER
+       ======================================================================== */
+    function applyTheme(theme) {
+      const validTheme = theme === 'day' ? 'day' : 'night';
+      document.documentElement.setAttribute('data-theme', validTheme);
+      localStorage.setItem(STORAGE_THEME_KEY, validTheme);
+
+      document.getElementById('themeDayBtn').classList.toggle('active', validTheme === 'day');
+      document.getElementById('themeNightBtn').classList.toggle('active', validTheme === 'night');
+    }
+
+    document.getElementById('themeDayBtn').addEventListener('click', () => applyTheme('day'));
+    document.getElementById('themeNightBtn').addEventListener('click', () => applyTheme('night'));
+
+    /* ========================================================================
+       SESSION UI & ACCOUNT DELETION WITH NICKNAME CONFIRMATION
+       ======================================================================== */
+    function updateSessionUI() {
+      const { token, username, userId } = getCurrentSessionInfo();
+      const statusEl = document.getElementById('sessionStatusText');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const deleteAccBtn = document.getElementById('openDeleteAccountBtn');
+
+      if (token) {
+        const idTag = userId !== null ? ` (id: ${escapeHtml(userId)})` : '';
+        statusEl.innerHTML = `Статус: Авторизован как <span class="session-user-highlight">${escapeHtml(username)}</span>${idTag}`;
+        logoutBtn.style.display = 'inline-flex';
+        deleteAccBtn.style.display = 'inline-flex';
+      } else {
+        statusEl.textContent = 'Статус: Не авторизован';
+        logoutBtn.style.display = 'none';
+        deleteAccBtn.style.display = 'none';
+      }
+    }
+
+    function clearClientSession(reasonMessage) {
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      localStorage.removeItem(STORAGE_USER_KEY);
+      localStorage.removeItem(STORAGE_USER_ID_KEY);
+      updateSessionUI();
+      renderEmptyHeroes(reasonMessage);
+    }
+
+    function logoutUser() {
+      clearClientSession('Сессия завершена. Авторизуйтесь снова для работы с героями.');
+      appendLogEntry({
+        method: 'LOCAL',
+        path: 'SESSION_LOGOUT',
+        status: '200',
+        statusType: '2xx',
+        durationMs: 0,
+        responseText: 'Токен qa_token и данные пользователя удалены из localStorage. Список героев очищен.'
+      });
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+
+    // Delete Account Modal Logic
+    const deleteModal = document.getElementById('deleteAccountModal');
+    const deleteConfirmNickInput = document.getElementById('deleteConfirmNickInput');
+    const deleteTargetUserIdInput = document.getElementById('deleteTargetUserIdInput');
+    const deleteModalError = document.getElementById('deleteModalError');
+
+    function openDeleteAccountModal() {
+      const { token, username, userId } = getCurrentSessionInfo();
+      if (!token) return;
+
+      document.getElementById('modalCurrentUserLabel').textContent = username;
+      document.getElementById('modalCurrentUserIdLabel').textContent = userId !== null ? userId : '—';
+      deleteConfirmNickInput.value = '';
+      deleteTargetUserIdInput.value = userId !== null ? userId : '';
+      deleteModalError.textContent = '';
+      deleteModalError.classList.remove('visible');
+
+      deleteModal.classList.add('open');
+      deleteConfirmNickInput.focus();
+    }
+
+    function closeDeleteAccountModal() {
+      deleteModal.classList.remove('open');
+    }
+
+    document.getElementById('openDeleteAccountBtn').addEventListener('click', openDeleteAccountModal);
+    document.getElementById('cancelDeleteAccountBtn').addEventListener('click', closeDeleteAccountModal);
+
+    deleteModal.addEventListener('click', (e) => {
+      if (e.target === deleteModal) {
+        closeDeleteAccountModal();
+      }
+    });
+
+    document.getElementById('deleteAccountForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { username: currentUsername, userId: myUserId } = getCurrentSessionInfo();
+      const enteredNick = deleteConfirmNickInput.value.trim();
+      const targetUserIdRaw = deleteTargetUserIdInput.value.trim();
+
+      deleteModalError.classList.remove('visible');
+
+      // Client-side nickname confirmation check
+      if (enteredNick !== currentUsername) {
+        const errMsg = `Ошибка подтверждения: введённый ник «${enteredNick || '(пусто)'}» не совпадает с вашим текущим ником «${currentUsername}». Запрос DELETE не отправлен.`;
+        deleteModalError.textContent = errMsg;
+        deleteModalError.classList.add('visible');
+
+        appendLogEntry({
+          method: 'GUARD',
+          path: 'CONFIRM_DELETE_ACCOUNT',
+          status: '400 NICK_MISMATCH',
+          statusType: '4xx',
+          durationMs: 0,
+          requestPayload: { entered_nickname: enteredNick, expected_nickname: currentUsername },
+          responseText: errMsg
+        });
+        return;
+      }
+
+      const targetId = targetUserIdRaw === '' ? '0' : targetUserIdRaw;
+      const res = await apiRequest('DELETE', `/auth/users/${encodeURIComponent(targetId)}`, {
+        withAuth: true
+      });
+
+      if (res.ok) {
+        closeDeleteAccountModal();
+        if (myUserId === null || String(targetId) === String(myUserId)) {
+          clearClientSession(`Аккаунт «${currentUsername}» (id: ${targetId}) удалён.`);
+        } else {
+          await loadHeroes();
+        }
+      } else {
+        const detail = (res.data && res.data.detail) ? JSON.stringify(res.data.detail) : (res.rawText || `HTTP ${res.status}`);
+        deleteModalError.textContent = `Сервер отклонил удаление (${res.status}): ${detail}`;
+        deleteModalError.classList.add('visible');
+      }
+    });
+
+    /* ========================================================================
+       LIVE API NETWORK CONSOLE
+       ======================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatBodyOutput(data) {
+      if (data === null || data === undefined || data === '') return '(пустое тело ответа)';
+      if (typeof data === 'object') {
+        try {
+          return JSON.stringify(data, null, 2);
+        } catch (e) {
+          return String(data);
+        }
+      }
+      try {
+        const parsed = JSON.parse(data);
+        return JSON.stringify(parsed, null, 2);
+      } catch (e) {
+        return String(data);
+      }
+    }
+
+    function appendLogEntry({ method, path, status, statusType, durationMs, requestPayload, responseText }) {
+      const stream = document.getElementById('consoleStream');
+      logEntriesCount += 1;
+      document.getElementById('logCountBadge').textContent = String(logEntriesCount);
+
+      const now = new Date();
+      const timeStr = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
+
+      const entry = document.createElement('div');
+      let entryClass = 'log-entry';
+      let badgeClass = 'status-badge';
+
+      if (statusType === '2xx') {
+        entryClass += ' status-2xx';
+        badgeClass += ' s-2xx';
+      } else if (status === 422 || statusType === '5xx' || statusType === 'err') {
+        entryClass += status === 422 ? ' status-422' : ' status-err';
+        badgeClass += ' s-err';
+      } else {
+        entryClass += ' status-4xx';
+        badgeClass += ' s-4xx';
+      }
+
+      entry.className = entryClass;
+      entry.dataset.category = statusType === '2xx' ? '2xx' : 'err';
+
+      if (activeLogFilter !== 'all' && entry.dataset.category !== activeLogFilter) {
+        entry.style.display = 'none';
+      }
+
+      const payloadHtml = requestPayload !== undefined && requestPayload !== null
+        ? `<div class="log-payload"><strong>REQ:</strong> ${escapeHtml(formatBodyOutput(requestPayload))}</div>`
+        : '';
+
+      const isErrBody = statusType !== '2xx';
+      const responseHtml = `<div class="log-body ${isErrBody ? 'is-error' : ''}"><strong>RES:</strong> ${escapeHtml(formatBodyOutput(responseText))}</div>`;
+
+      entry.innerHTML = `
+        <div class="log-head">
+          <div class="log-req-line">
+            <span class="method-badge method-${escapeHtml(method)}">${escapeHtml(method)}</span>
+            <span>${escapeHtml(path)}</span>
+          </div>
+          <span class="${badgeClass}">${escapeHtml(status)}</span>
+        </div>
+        <div class="log-meta">
+          <span>⏱ ${timeStr}</span>
+          <span>⚡ ${durationMs} ms</span>
+        </div>
+        ${payloadHtml}
+        ${responseHtml}
+      `;
+
+      stream.prepend(entry);
+    }
+
+    document.getElementById('clearLogBtn').addEventListener('click', () => {
+      document.getElementById('consoleStream').innerHTML = '';
+      logEntriesCount = 0;
+      document.getElementById('logCountBadge').textContent = '0';
+    });
+
+    document.querySelectorAll('[data-log-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-log-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeLogFilter = btn.dataset.logFilter;
+
+        document.querySelectorAll('#consoleStream .log-entry').forEach(entry => {
+          if (activeLogFilter === 'all' || entry.dataset.category === activeLogFilter) {
+            entry.style.display = 'flex';
+          } else {
+            entry.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    /* ========================================================================
+       CENTRALIZED API FETCH WRAPPER
+       ======================================================================== */
+    async function apiRequest(method, path, { body = null, formEncoded = false, withAuth = true, silent = false } = {}) {
+      const url = `${API_URL}${path}`;
+      const headers = {};
+      let fetchBody = null;
+      let loggedPayload = null;
+
+      if (withAuth) {
+        const token = getToken();
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+      }
+
+      if (body !== null) {
+        if (formEncoded) {
+          headers['Content-Type'] = 'application/x-www-form-urlencoded';
+          const params = new URLSearchParams();
+          Object.entries(body).forEach(([k, v]) => params.append(k, v));
+          fetchBody = params.toString();
+          loggedPayload = `[form-urlencoded] ${fetchBody}`;
+        } else {
+          headers['Content-Type'] = 'application/json';
+          fetchBody = JSON.stringify(body);
+          loggedPayload = body;
+        }
+      }
+
+      const startTime = performance.now();
+
+      try {
+        const response = await fetch(url, {
+          method,
+          headers,
+          body: fetchBody
+        });
+
+        const durationMs = Math.round(performance.now() - startTime);
+        const rawText = await response.text();
+        let parsedData = null;
+
+        try {
+          parsedData = rawText ? JSON.parse(rawText) : null;
+        } catch (e) {
+          parsedData = rawText;
+        }
+
+        const status = response.status;
+        const statusType = status >= 200 && status < 300 ? '2xx' : (status >= 500 ? '5xx' : '4xx');
+
+        if (!silent) {
+          appendLogEntry({
+            method,
+            path,
+            status: `${status} ${response.statusText || ''}`.trim(),
+            statusType,
+            durationMs,
+            requestPayload: loggedPayload,
+            responseText: parsedData !== null ? parsedData : rawText
+          });
+        }
+
+        return { ok: response.ok, status, data: parsedData, rawText };
+      } catch (err) {
+        const durationMs = Math.round(performance.now() - startTime);
+        if (!silent) {
+          appendLogEntry({
+            method,
+            path,
+            status: 'NETWORK / CORS ERR',
+            statusType: 'err',
+            durationMs,
+            requestPayload: loggedPayload,
+            responseText: `Ошибка соединения с ${API_URL}: ${err.message}`
+          });
+        }
+        return { ok: false, status: 0, data: null, error: err.message };
+      }
+    }
+
+    /* ========================================================================
+       API HEALTH PING & VERSION DETECTION
+       ======================================================================== */
+    async function checkApiHealth() {
+      const led = document.getElementById('apiLed');
+      const text = document.getElementById('apiStatusText');
+      const apiVerBadge = document.getElementById('apiVersionBadge');
+      const footerBackendVer = document.getElementById('footerBackendVer');
+
+      led.className = 'status-led';
+      text.textContent = 'API: PING...';
+
+      const start = performance.now();
+      try {
+        const res = await fetch(`${API_URL}/openapi.json`, { method: 'GET' });
+        const ms = Math.round(performance.now() - start);
+        if (res.ok) {
+          const spec = await res.json();
+          const backendVer = (spec && spec.info && spec.info.version) ? spec.info.version : 'unknown';
+          apiVerBadge.textContent = `API v${backendVer}`;
+          footerBackendVer.textContent = `auth-hero v${backendVer}`;
+          led.className = 'status-led online';
+          text.textContent = `API: ONLINE (${ms}ms)`;
+        } else if (res.status < 500) {
+          led.className = 'status-led online';
+          text.textContent = `API: ONLINE (${ms}ms)`;
+        } else {
+          led.className = 'status-led offline';
+          text.textContent = `API: HTTP ${res.status}`;
+        }
+      } catch (e) {
+        try {
+          await fetch(`${API_URL}/`, { method: 'GET' });
+          const ms = Math.round(performance.now() - start);
+          led.className = 'status-led online';
+          text.textContent = `API: ONLINE (${ms}ms)`;
+        } catch (err2) {
+          led.className = 'status-led offline';
+          text.textContent = 'API: OFFLINE';
+        }
+      }
+    }
+
+    document.getElementById('apiPingBtn').addEventListener('click', checkApiHealth);
+
+    /* ========================================================================
+       AUTH & REGISTRATION
+       ======================================================================== */
+    document.getElementById('authModeJson').addEventListener('click', () => {
+      authLoginMode = 'json';
+      document.getElementById('authModeJson').classList.add('active');
+      document.getElementById('authModeForm').classList.remove('active');
+    });
+
+    document.getElementById('authModeForm').addEventListener('click', () => {
+      authLoginMode = 'form';
+      document.getElementById('authModeForm').classList.add('active');
+      document.getElementById('authModeJson').classList.remove('active');
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const username = document.getElementById('authUsername').value;
+      const password = document.getElementById('authPassword').value;
+
+      const res = await apiRequest('POST', '/auth/login', {
+        body: { username, password },
+        formEncoded: authLoginMode === 'form',
+        withAuth: false
+      });
+
+      if (res.ok && res.data && res.data.access_token) {
+        localStorage.setItem(STORAGE_TOKEN_KEY, res.data.access_token);
+        localStorage.setItem(STORAGE_USER_KEY, username);
+        if (res.data.user_id !== undefined) {
+          localStorage.setItem(STORAGE_USER_ID_KEY, String(res.data.user_id));
+        }
+        updateSessionUI();
+        await loadHeroes();
+      }
+    });
+
+    document.getElementById('registerBtn').addEventListener('click', async () => {
+      const username = document.getElementById('authUsername').value;
+      const password = document.getElementById('authPassword').value;
+
+      await apiRequest('POST', '/auth/register', {
+        body: { username, password },
+        withAuth: false
+      });
+    });
+
+    /* ========================================================================
+       CREATE HERO & EQUIP WORKBENCH
+       ======================================================================== */
+    const nickInput = document.getElementById('heroNickname');
+    const nickCounter = document.getElementById('nickCounter');
+
+    nickInput.addEventListener('input', () => {
+      const len = nickInput.value.length;
+      nickCounter.textContent = `${len} / 15`;
+      nickCounter.classList.remove('valid', 'invalid');
+      if (len === 0) return;
+      if (len >= 3 && len <= 15) {
+        nickCounter.classList.add('valid');
+      } else {
+        nickCounter.classList.add('invalid');
+      }
+    });
+
+    document.getElementById('createHeroForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nickname = nickInput.value;
+      const hero_class = document.getElementById('heroClass').value;
+
+      const res = await apiRequest('POST', '/heroes', {
+        body: { nickname, hero_class },
+        withAuth: true
+      });
+
+      if (res.ok) {
+        nickInput.value = '';
+        nickCounter.textContent = '0 / 15';
+        nickCounter.classList.remove('valid', 'invalid');
+        await loadHeroes();
+      }
+    });
+
+    function focusEquipWorkbench(heroId, slotKey) {
+      const equipBox = document.getElementById('equipModuleBox');
+      const heroIdInput = document.getElementById('equipHeroId');
+      const slotSelect = document.getElementById('equipSlot');
+      const itemNameInput = document.getElementById('equipItemName');
+
+      if (heroId !== undefined && heroId !== null) {
+        heroIdInput.value = heroId;
+      }
+      if (slotKey && ['head', 'chest', 'weapon', 'legs'].includes(slotKey)) {
+        slotSelect.value = slotKey;
+      }
+
+      equipBox.classList.remove('lamp-flash');
+      void equipBox.offsetWidth;
+      equipBox.classList.add('lamp-flash');
+
+      itemNameInput.focus();
+    }
+
+    document.getElementById('equipForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const heroIdRaw = document.getElementById('equipHeroId').value;
+      const slot = document.getElementById('equipSlot').value;
+      const item_name = document.getElementById('equipItemName').value;
+      const armorRaw = document.getElementById('equipArmorBonus').value;
+
+      const armor_bonus = armorRaw === '' ? 0 : Number(armorRaw);
+      const targetId = heroIdRaw === '' ? '0' : heroIdRaw;
+
+      const res = await apiRequest('POST', `/heroes/${encodeURIComponent(targetId)}/equip`, {
+        body: { slot, item_name, armor_bonus },
+        withAuth: true
+      });
+
+      if (res.ok) {
+        document.getElementById('equipItemName').value = '';
+        await loadHeroes();
+      }
+    });
+
+    /* ========================================================================
+       HEROES & INVENTORY RENDERING
+       ======================================================================== */
+    function extractHeroItems(hero) {
+      if (!hero || typeof hero !== 'object') return [];
+      const list = hero.items || hero.equipment || hero.equipped_items || hero.inventory || [];
+      return Array.isArray(list) ? list : [];
+    }
+
+    function renderEmptyHeroes(message) {
+      const container = document.getElementById('heroesContainer');
+      document.getElementById('heroesCountBadge').textContent = '0';
+      container.innerHTML = `
+        <div class="empty-arena">
+          <div class="empty-arena-title">Стеллаж героев пуст</div>
+          <div>${escapeHtml(message)}</div>
+        </div>
+      `;
+    }
+
+    async function loadHeroes() {
+      const listRes = await apiRequest('GET', '/heroes', { withAuth: true });
+
+      if (!listRes.ok) {
+        if (listRes.status === 401 || listRes.status === 403) {
+          renderEmptyHeroes(`Доступ запрещён (${listRes.status}). Выполните вход в систему.`);
+        }
+        return;
+      }
+
+      const heroesArray = Array.isArray(listRes.data)
+        ? listRes.data
+        : (listRes.data && Array.isArray(listRes.data.heroes) ? listRes.data.heroes : []);
+
+      if (heroesArray.length === 0) {
+        renderEmptyHeroes('У текущего пользователя пока нет созданных героев.');
+        return;
+      }
+
+      const detailedHeroes = await Promise.all(
+        heroesArray.map(async (basicHero) => {
+          const detailRes = await apiRequest('GET', `/heroes/${basicHero.id}`, { withAuth: true });
+          if (detailRes.ok && detailRes.data && typeof detailRes.data === 'object') {
+            return { ...basicHero, ...detailRes.data };
+          }
+          return basicHero;
+        })
+      );
+
+      renderHeroCards(detailedHeroes);
+    }
+
+    function renderHeroCards(heroes) {
+      const container = document.getElementById('heroesContainer');
+      document.getElementById('heroesCountBadge').textContent = String(heroes.length);
+      container.innerHTML = '';
+
+      heroes.forEach((hero) => {
+        const items = extractHeroItems(hero);
+        const hpVal = Number(hero.hp ?? 100);
+        const hpPercent = Math.max(0, Math.min(100, hpVal));
+        const totalArmor = items.reduce((acc, it) => acc + (Number(it.armor_bonus) || 0), 0);
+
+        const slotMap = {};
+        const extraItems = [];
+
+        items.forEach((item) => {
+          const sKey = String(item.slot || '').toLowerCase();
+          if (CANONICAL_SLOTS.some(s => s.key === sKey) && !slotMap[sKey]) {
+            slotMap[sKey] = item;
+          } else {
+            extraItems.push(item);
+          }
+        });
+
+        const slotsHtml = CANONICAL_SLOTS.map((slotDef) => {
+          const equipped = slotMap[slotDef.key];
+          if (equipped) {
+            const armorText = equipped.armor_bonus !== undefined && equipped.armor_bonus !== null
+              ? `${Number(equipped.armor_bonus) >= 0 ? '+' : ''}${equipped.armor_bonus} ARM`
+              : '0 ARM';
+            return `
+              <div class="equip-slot filled" data-action="select-slot" data-hero-id="${hero.id}" data-slot="${slotDef.key}" title="Клик: выбрать Hero #${hero.id} и слот ${slotDef.key}">
+                <div class="slot-top">
+                  <span class="slot-badge">${getSlotSvg(slotDef.key)} ${slotDef.label}</span>
+                  <button type="button" class="unequip-btn" data-action="unequip" data-hero-id="${hero.id}" data-item-id="${equipped.id}" title="Снять предмет (DELETE /heroes/${hero.id}/equip/${equipped.id})">×</button>
+                </div>
+                <div class="slot-item-name">${escapeHtml(equipped.item_name || 'Item')}</div>
+                <div class="slot-item-stats">
+                  <span class="armor-tag">${escapeHtml(armorText)}</span>
+                  <span class="item-id-tag">item_id:${escapeHtml(equipped.id)}</span>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="equip-slot empty" data-action="select-slot" data-hero-id="${hero.id}" data-slot="${slotDef.key}" title="Клик: выбрать Hero #${hero.id} и слот ${slotDef.key}">
+              <div class="slot-top">
+                <span class="slot-badge">${getSlotSvg(slotDef.key)} ${slotDef.label}</span>
+              </div>
+              <div class="slot-null-text">
+                <span>NULL</span>
+                <span class="slot-null-cta">+ слот</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const extraItemsHtml = extraItems.length > 0
+          ? `<div class="extra-items-list">
+              ${extraItems.map(item => `
+                <div class="equip-slot filled" style="min-height: auto; padding: 5px 8px;">
+                  <div class="slot-top">
+                    <span class="slot-badge">[${escapeHtml(item.slot || 'EXTRA')}] ${escapeHtml(item.item_name)} (+${escapeHtml(item.armor_bonus ?? 0)} ARM, id:${escapeHtml(item.id)})</span>
+                    <button type="button" class="unequip-btn" data-action="unequip" data-hero-id="${hero.id}" data-item-id="${item.id}" title="Снять предмет">×</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
+        const card = document.createElement('article');
+        card.className = 'hero-card';
+        card.innerHTML = `
+          <div class="hero-card-top">
+            <div class="hero-identity">
+              <div class="class-avatar">${getClassSvg(hero.hero_class)}</div>
+              <div class="hero-name-wrap">
+                <div class="hero-nickname" title="${escapeHtml(hero.nickname)}">${escapeHtml(hero.nickname)}</div>
+                <div class="hero-meta-tags">
+                  <span class="meta-chip id-chip" data-action="select-hero" data-hero-id="${hero.id}" title="Подставить ID в верстак">id: ${escapeHtml(hero.id)}</span>
+                  <span class="meta-chip class-chip">${escapeHtml(hero.hero_class)}</span>
+                  <span class="meta-chip">owner_id: ${escapeHtml(hero.owner_id ?? '—')}</span>
+                  <span class="meta-chip armor-sum-chip">ARM: +${totalArmor}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-hp-strip">
+            <span class="hp-label">HP: ${escapeHtml(hpVal)}</span>
+            <div class="hp-track">
+              <div class="hp-fill" style="width: ${hpPercent}%;"></div>
+            </div>
+          </div>
+
+          <div class="inventory-section">
+            <div class="inventory-header">
+              <span>Слоты экипировки (${items.length})</span>
+              <span>GET /heroes/${escapeHtml(hero.id)}</span>
+            </div>
+            <div class="slots-grid">
+              ${slotsHtml}
+            </div>
+            ${extraItemsHtml}
+          </div>
+
+          <div class="rename-drawer" id="renameDrawer-${hero.id}">
+            <input type="text" id="renameInput-${hero.id}" value="${escapeHtml(hero.nickname)}" placeholder="Новый ник (3-15)" />
+            <button type="button" class="btn btn-sm btn-moss" data-action="confirm-rename" data-hero-id="${hero.id}">OK</button>
+            <button type="button" class="btn btn-sm" data-action="cancel-rename" data-hero-id="${hero.id}">✕</button>
+          </div>
+
+          <div class="hero-card-actions">
+            <button type="button" class="btn btn-sm" data-action="open-rename" data-hero-id="${hero.id}">✎ Сменить ник</button>
+            <button type="button" class="btn btn-sm btn-danger" data-action="delete-hero" data-hero-id="${hero.id}">🗑 Удалить</button>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById('heroesContainer').addEventListener('click', async (e) => {
+      const unequipBtn = e.target.closest('[data-action="unequip"]');
+      if (unequipBtn) {
+        e.stopPropagation();
+        const heroId = unequipBtn.dataset.heroId;
+        const itemId = unequipBtn.dataset.itemId;
+        const res = await apiRequest('DELETE', `/heroes/${encodeURIComponent(heroId)}/equip/${encodeURIComponent(itemId)}`, {
+          withAuth: true
+        });
+        if (res.ok) {
+          await loadHeroes();
+        }
+        return;
+      }
+
+      const slotEl = e.target.closest('[data-action="select-slot"]');
+      if (slotEl) {
+        focusEquipWorkbench(slotEl.dataset.heroId, slotEl.dataset.slot);
+        return;
+      }
+
+      const heroIdChip = e.target.closest('[data-action="select-hero"]');
+      if (heroIdChip) {
+        focusEquipWorkbench(heroIdChip.dataset.heroId, null);
+        return;
+      }
+
+      const openRenameBtn = e.target.closest('[data-action="open-rename"]');
+      if (openRenameBtn) {
+        const heroId = openRenameBtn.dataset.heroId;
+        const drawer = document.getElementById(`renameDrawer-${heroId}`);
+        const input = document.getElementById(`renameInput-${heroId}`);
+        drawer.classList.toggle('open');
+        if (drawer.classList.contains('open')) {
+          input.focus();
+          input.select();
+        }
+        return;
+      }
+
+      const cancelRenameBtn = e.target.closest('[data-action="cancel-rename"]');
+      if (cancelRenameBtn) {
+        const heroId = cancelRenameBtn.dataset.heroId;
+        document.getElementById(`renameDrawer-${heroId}`).classList.remove('open');
+        return;
+      }
+
+      const confirmRenameBtn = e.target.closest('[data-action="confirm-rename"]');
+      if (confirmRenameBtn) {
+        const heroId = confirmRenameBtn.dataset.heroId;
+        const newNickname = document.getElementById(`renameInput-${heroId}`).value;
+        const res = await apiRequest('PATCH', `/heroes/${encodeURIComponent(heroId)}`, {
+          body: { nickname: newNickname },
+          withAuth: true
+        });
+        if (res.ok) {
+          await loadHeroes();
+        }
+        return;
+      }
+
+      const deleteBtn = e.target.closest('[data-action="delete-hero"]');
+      if (deleteBtn) {
+        const heroId = deleteBtn.dataset.heroId;
+        const res = await apiRequest('DELETE', `/heroes/${encodeURIComponent(heroId)}`, {
+          withAuth: true
+        });
+        if (res.ok) {
+          await loadHeroes();
+        }
+      }
+    });
+
+    document.getElementById('heroesContainer').addEventListener('keydown', async (e) => {
+      if (e.key === 'Enter' && e.target.id && e.target.id.startsWith('renameInput-')) {
+        e.preventDefault();
+        const heroId = e.target.id.replace('renameInput-', '');
+        const res = await apiRequest('PATCH', `/heroes/${encodeURIComponent(heroId)}`, {
+          body: { nickname: e.target.value },
+          withAuth: true
+        });
+        if (res.ok) {
+          await loadHeroes();
+        }
+      } else if (e.key === 'Escape' && e.target.id && e.target.id.startsWith('renameInput-')) {
+        const heroId = e.target.id.replace('renameInput-', '');
+        document.getElementById(`renameDrawer-${heroId}`).classList.remove('open');
+      }
+    });
+
+    document.getElementById('refreshHeroesBtn').addEventListener('click', loadHeroes);
+
+    /* ========================================================================
+       INITIALIZATION ON PAGE LOAD
+       ======================================================================== */
+    (function init() {
+      const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'night';
+      applyTheme(savedTheme);
+      updateSessionUI();
+      checkApiHealth();
+
+      if (getToken()) {
+        loadHeroes();
+      }
+    })();
+  </script>
+</body>
+</html>
