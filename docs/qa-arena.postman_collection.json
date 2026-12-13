@@ -1,0 +1,253 @@
+{
+  "info": {
+    "name": "QA Arena v1.7.0 — Full API Test Suite",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://100.111.154.94:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "hero_id",
+      "value": "21"
+    },
+    {
+      "key": "defender_id",
+      "value": "17"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "01. Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/register",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"qa_user\", \"password\": \"secret\"}"
+            }
+          }
+        },
+        {
+          "name": "Login (Save Token)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"player01\", \"password\": \"1234\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.access_token) pm.collectionVariables.set('token', d.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Heroes & Filters",
+      "item": [
+        {
+          "name": "Create Hero",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/heroes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\": \"PostmanHero\", \"hero_class\": \"rogue\"}"
+            }
+          }
+        },
+        {
+          "name": "List Heroes (Filtered)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/heroes?hero_class=mage&min_hp=10&limit=10&offset=0"
+          }
+        },
+        {
+          "name": "Get Hero By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/heroes/{{hero_id}}"
+          }
+        },
+        {
+          "name": "Soft Delete Hero",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/heroes/{{hero_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Shop",
+      "item": [
+        {
+          "name": "Shop Catalog",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/shop/items"
+          }
+        },
+        {
+          "name": "Buy Item #2",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/heroes/{{hero_id}}/shop/buy/2"
+          }
+        },
+        {
+          "name": "Legacy Equip Bypass (403)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/heroes/{{hero_id}}/equip",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\": \"chest\", \"item_name\": \"Cheat\", \"armor_bonus\": 999}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Arena PvP, PvE & Leaderboard",
+      "item": [
+        {
+          "name": "PvP Fight",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/arena/fight",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"attacker_id\": 21, \"defender_id\": 17}"
+            }
+          }
+        },
+        {
+          "name": "Mobs Catalog",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/arena/mobs"
+          }
+        },
+        {
+          "name": "PvE Hunt Slime (#1)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/arena/pve/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"hero_id\": 21}"
+            }
+          }
+        },
+        {
+          "name": "Heal Hero (30 gold)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/heroes/{{hero_id}}/heal"
+          }
+        },
+        {
+          "name": "Revive Hero (75 gold + Debuff)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/heroes/{{hero_id}}/revive"
+          }
+        },
+        {
+          "name": "Arena Battle Logs",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/arena/logs"
+          }
+        },
+        {
+          "name": "Arena Leaderboard",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/arena/leaderboard"
+          }
+        }
+      ]
+    }
+  ]
+}

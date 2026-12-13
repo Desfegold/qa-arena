@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QA Arena — UI v1.5.0 | RPG API Workbench</title>
+  <title>QA Arena — UI v1.7.0 | RPG API Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Press+Start+2P&family=Tektur:wght@600;700&display=swap" rel="stylesheet">
   <style>
     /* ==========================================================================
-       QA ARENA — DESIGN TOKENS (UI v1.5.0)
+       QA ARENA — DESIGN TOKENS (UI v1.7.0)
        ========================================================================== */
     :root {
       --font-brand: 'Press Start 2P', 'JetBrains Mono', monospace;
@@ -1443,8 +1443,8 @@
         <div>
           <div class="brand-title-row">
             <span class="brand-title">QA ARENA</span>
-            <span class="version-badge" title="Версия веб-клиента (index.html)">UI v1.5.0</span>
-            <span class="version-badge api-ver" id="apiVersionBadge" title="Версия бэкенда из /openapi.json">API v1.5.0</span>
+            <span class="version-badge" title="Версия веб-клиента (index.html)">UI v1.7.0</span>
+            <span class="version-badge api-ver" id="apiVersionBadge" title="Версия бэкенда из /openapi.json">API v1.7.0</span>
           </div>
           <div class="brand-sub">
             <span>API SANDBOX // RPG BENCH</span>
@@ -1539,7 +1539,7 @@
         <section class="module-box" id="shopModuleBox">
           <div class="module-header">
             <h2 class="module-title">03. Лавка и Арена</h2>
-            <span class="module-tag">v1.5.0</span>
+            <span class="module-tag">v1.7.0</span>
           </div>
           <div class="module-body">
             <form id="shopForm" autocomplete="off">
@@ -1592,6 +1592,34 @@
             </form>
           </div>
         </section>
+
+        <!-- 5.6 PVE HUNT & LEADERBOARD MODULE -->
+        <section class="module-box" id="pveModuleBox">
+          <div class="module-header">
+            <h2 class="module-title">05. PvE-Охота и Рейтинг</h2>
+            <span class="module-tag">v1.7.0</span>
+          </div>
+          <div class="module-body">
+            <form id="pveHuntForm" autocomplete="off">
+              <div class="form-row-2">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="pveHeroId">Hero ID (Охотник)</label>
+                  <input type="number" id="pveHeroId" placeholder="15" />
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="pveMobSelect">Монстр (GET /arena/mobs)</label>
+                  <select id="pveMobSelect">
+                    <option value="1">Загрузка монстров...</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button type="submit" class="btn btn-moss">🐺 Охотиться</button>
+                <button type="button" class="btn btn-amber" id="loadLeaderboardBtn">🏆 Лидерборд</button>
+              </div>
+            </form>
+          </div>
+        </section>
       </div>
 
       <!-- CENTER COLUMN: 6. HERO CARDS & INTERACTIVE INVENTORY -->
@@ -1613,6 +1641,7 @@
             <span><strong>QA-подсказка:</strong> кликни по любой ячейке инвентаря или <code>#ID</code> героя, чтобы подставить <code>Hero ID</code> и <code>slot</code> в форму верстака (поля остаются открытыми для негативных тестов).</span>
           </div>
 
+          <div id="leaderboardBox" style="display:none; margin-bottom: 14px; border: 2px solid var(--border-hard); background: var(--bg-panel); padding: 10px; overflow-x: auto;"></div>
           <div class="heroes-list" id="heroesContainer">
             <div class="empty-arena">
               <div class="empty-arena-title">Стеллаж пуст</div>
@@ -1646,7 +1675,7 @@
             <div class="log-head">
               <div class="log-req-line">
                 <span class="method-badge method-LOCAL">INIT</span>
-                <span>QA Arena Workbench UI v1.5.0 Ready</span>
+                <span>QA Arena Workbench UI v1.7.0 Ready</span>
               </div>
               <span class="status-badge s-2xx">READY</span>
             </div>
@@ -1659,7 +1688,7 @@
     <!-- VERSIONING FOOTER -->
     <footer class="module-box version-footer">
       <div>
-        <strong>QA Arena Sandbox</strong> • Client Build: <code>index.html v1.5.0</code> • Backend: <code id="footerBackendVer">auth-hero v1.5.0</code>
+        <strong>QA Arena Sandbox</strong> • Client Build: <code>index.html v1.7.0</code> • Backend: <code id="footerBackendVer">auth-hero v1.7.0</code>
       </div>
       <div>
         Endpoints: <code>/auth/register</code> • <code>/auth/login</code> • <code>/auth/users/{id}</code> • <code>/heroes</code>
@@ -1671,7 +1700,7 @@
     /* ========================================================================
        CONFIGURATION & VERSION CONSTANTS
        ======================================================================== */
-    const FRONTEND_VERSION = '1.5.0';
+    const FRONTEND_VERSION = '1.7.0';
     const API_URL = 'http://100.111.154.94:8000';
     const STORAGE_TOKEN_KEY = 'qa_token';
     const STORAGE_USER_KEY = 'qa_user';
@@ -2378,6 +2407,10 @@
       if (attackerInput && !attackerInput.value && myFirstHero) {
         attackerInput.value = myFirstHero.id;
       }
+      const pveHeroInput = document.getElementById('pveHeroId');
+      if (pveHeroInput && !pveHeroInput.value && myFirstHero) {
+        pveHeroInput.value = myFirstHero.id;
+      }
 
       filteredHeroes.forEach((hero) => {
         const items = extractHeroItems(hero);
@@ -2458,6 +2491,8 @@
                   <span class="meta-chip">owner_id: ${escapeHtml(hero.owner_id ?? '—')}</span>
                   <span class="meta-chip armor-sum-chip">ARM: +${totalArmor}</span>
                   <span class="meta-chip" style="border-color: var(--accent-amber); color: var(--accent-amber); font-weight: 700;">💰 ${escapeHtml(hero.credits ?? 0)}</span>
+                  <span class="meta-chip">🏆 PvP: ${escapeHtml(hero.pvp_wins ?? 0)} | PvE: ${escapeHtml(hero.pve_kills ?? 0)}</span>
+                  ${hero.debuff_ttl > 0 ? `<span class="meta-chip" style="border-color: var(--accent-crimson); color: var(--accent-crimson); font-weight: 700;">💀 Слабость (${escapeHtml(hero.debuff_ttl)}s)</span>` : ''}
                 </div>
               </div>
             </div>
@@ -2490,6 +2525,7 @@
           <div class="hero-card-actions" style="flex-wrap: wrap;">
             <button type="button" class="btn btn-sm btn-danger" data-action="attack-hero" data-hero-id="${hero.id}">⚔ Атаковать</button>
             <button type="button" class="btn btn-sm btn-moss" data-action="heal-hero" data-hero-id="${hero.id}">❤️ Лечить (30 💰)</button>
+            <button type="button" class="btn btn-sm btn-amber" data-action="revive-hero" data-hero-id="${hero.id}">⚡ Воскресить (75 💰)</button>
             <button type="button" class="btn btn-sm" data-action="open-rename" data-hero-id="${hero.id}">✎ Ник</button>
             <button type="button" class="btn btn-sm" data-action="delete-hero" data-hero-id="${hero.id}">🗑</button>
           </div>
@@ -2585,6 +2621,18 @@
       if (healBtn) {
         const heroId = healBtn.dataset.heroId;
         const res = await apiRequest('POST', `/heroes/${encodeURIComponent(heroId)}/heal`, {
+          withAuth: true
+        });
+        if (res.ok) {
+          await loadHeroes();
+        }
+        return;
+      }
+
+      const reviveBtn = e.target.closest('[data-action="revive-hero"]');
+      if (reviveBtn) {
+        const heroId = reviveBtn.dataset.heroId;
+        const res = await apiRequest('POST', `/heroes/${encodeURIComponent(heroId)}/revive`, {
           withAuth: true
         });
         if (res.ok) {
@@ -2702,6 +2750,7 @@
     document.getElementById('refreshHeroesBtn').addEventListener('click', () => {
       loadHeroes();
       loadShopCatalog();
+      loadMobsCatalog();
     });
 
     document.getElementById('arenaFightForm').addEventListener('submit', async (e) => {
@@ -2721,6 +2770,81 @@
       await apiRequest('GET', '/arena/logs', { withAuth: true });
     });
 
+    async function loadMobsCatalog() {
+      const select = document.getElementById('pveMobSelect');
+      if (!select || !getToken()) return;
+      const prev = select.value;
+      const res = await apiRequest('GET', '/arena/mobs', { withAuth: true });
+      if (res.ok && Array.isArray(res.data)) {
+        select.innerHTML = res.data.map(m =>
+          `<option value="${m.id}">#${m.id} ${escapeHtml(m.name)} [HP:${m.hp}, ARM:${m.armor}, ATK:${m.attack}] +${m.reward}💰 (CD ${m.cooldown}s)</option>`
+        ).join('');
+        if (prev && res.data.some(m => String(m.id) === String(prev))) {
+          select.value = prev;
+        }
+      }
+    }
+
+    async function loadLeaderboard() {
+      const box = document.getElementById('leaderboardBox');
+      if (!box) return;
+      const res = await apiRequest('GET', '/arena/leaderboard', { withAuth: true });
+      if (res.ok && Array.isArray(res.data)) {
+        const rowsHtml = res.data.map((row, idx) => `
+          <tr style="border-top: 1px solid var(--border-hard); opacity: ${row.is_archived ? '0.65' : '1'};">
+            <td style="padding: 5px 6px; font-weight: 700;">#${idx + 1}</td>
+            <td style="padding: 5px 6px;">${escapeHtml(row.nickname)} ${row.is_archived ? '<span style="color: var(--accent-crimson);">[Архив]</span>' : ''}</td>
+            <td style="padding: 5px 6px;">${escapeHtml(row.hero_class)}</td>
+            <td style="padding: 5px 6px;">${escapeHtml(row.owner)}</td>
+            <td style="padding: 5px 6px;">${escapeHtml(row.pvp_wins)}</td>
+            <td style="padding: 5px 6px;">${escapeHtml(row.pve_kills)}</td>
+            <td style="padding: 5px 6px; font-weight: 700; color: var(--accent-amber);">${escapeHtml(row.rating_score)}</td>
+            <td style="padding: 5px 6px;">+${escapeHtml(row.total_armor)}</td>
+          </tr>
+        `).join('');
+        box.style.display = 'block';
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:12px; letter-spacing:0.5px;">🏆 ЗАЛ СЛАВЫ АРЕНЫ (TOP-20)</strong>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('leaderboardBox').style.display='none'">✕ Скрыть</button>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
+            <thead>
+              <tr style="background: var(--bg-inset);">
+                <th style="padding:5px 6px;">Ранг</th>
+                <th style="padding:5px 6px;">Герой</th>
+                <th style="padding:5px 6px;">Класс</th>
+                <th style="padding:5px 6px;">Игрок</th>
+                <th style="padding:5px 6px;">PvP</th>
+                <th style="padding:5px 6px;">PvE</th>
+                <th style="padding:5px 6px;">Очки</th>
+                <th style="padding:5px 6px;">ARM</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml || '<tr><td colspan="8" style="padding:6px;">Нет данных</td></tr>'}</tbody>
+          </table>
+        `;
+      }
+    }
+
+    document.getElementById('pveHuntForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const heroId = Number(document.getElementById('pveHeroId').value);
+      const mobId = document.getElementById('pveMobSelect').value;
+      const res = await apiRequest('POST', `/arena/pve/${encodeURIComponent(mobId)}`, {
+        body: { hero_id: heroId },
+        withAuth: true
+      });
+      if (res.ok) {
+        await loadHeroes();
+        if (document.getElementById('leaderboardBox').style.display !== 'none') {
+          await loadLeaderboard();
+        }
+      }
+    });
+
+    document.getElementById('loadLeaderboardBtn').addEventListener('click', loadLeaderboard);
+
     /* ========================================================================
        INITIALIZATION ON PAGE LOAD
        ======================================================================== */
@@ -2734,6 +2858,7 @@
       if (getToken()) {
         loadHeroes();
         loadShopCatalog();
+        loadMobsCatalog();
       }
     })();
   </script>
