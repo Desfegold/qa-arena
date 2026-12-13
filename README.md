@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-# ⚔️ QA Arena (`v1.5.0`)
-=======
 # ⚔️ QA Arena (v1.7.0)
->>>>>>> 57c8bf1 (feat: release QA Arena v1.7.0 and QA portfolio docs)
 
 Интерактивный микросервисный тестовый стенд с клиент-серверной архитектурой в стиле RPG, созданный для практики ручного и технического тестирования (**Web UI, REST API, SQL/DBeaver, Redis, OpenAPI/Swagger, Postman**).
 
@@ -26,11 +22,12 @@
 
 ## 🚀 Быстрый запуск и артефакты
 
-~~bash
+```bash
 git clone https://github.com/Desfegold/qa-arena.git && cd qa-arena
 docker compose up -d --build
-~~
+```
 
 * **Web UI:** `http://localhost:8080` | **Swagger UI:** `http://localhost:8000/docs` | **Redis Insight:** `http://localhost:5540`
-* `QA_REPORT.md` — тест-отчёт, реестр дефектов (`SEC-001`, `BUG-001`..`BUG-007`), SQL и Redis чек-листы.
-* `docs/qa-arena.postman_collection.json` — коллекция запросов Postman v2.1.
+* [`QA_REPORT.md`](./QA_REPORT.md) — тест-отчёт, реестр дефектов (`SEC-001`, `BUG-001`..`BUG-007`), SQL и Redis чек-листы.
+* [`docs/qa-arena.postman_collection.json`](./docs/qa-arena.postman_collection.json) — коллекция запросов Postman v2.1.
+* [`docs/integrity-checks.sql`](./docs/integrity-checks.sql) — SQL-запросы для проверки целостности данных в PostgreSQL.
