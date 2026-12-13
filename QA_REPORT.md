@@ -1,4 +1,4 @@
-# 📋 QA Report: Тестирование стенда QA Arena (v1.3.0 — v1.7.0)
+# 📋 QA Report: Тестирование стенда QA Arena (v1.3.0 - v1.7.0)
 
 **Стек и инструменты:** FastAPI, PostgreSQL, Redis, Nginx, Chrome DevTools, Live REST Inspector, Swagger UI, Postman, DBeaver, Redis Insight.
 
